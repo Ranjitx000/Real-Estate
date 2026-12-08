@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { ToastContainer } from '../component/Toast.jsx';
 import { useToast } from '../hooks/useToast.js';
 import { API } from '../config/api.js';
@@ -27,10 +28,12 @@ import {
 } from 'lucide-react';
 import PropertyCard from '../component/PropertyCard.jsx';
 import PublishSuccessModal from '../component/PublishSuccessModal.jsx';
+import BackButton from '../component/BackButton.jsx';
 
 const AddPropertyPage = () => {
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { isDark } = useTheme();
   const { toasts, addToast, removeToast } = useToast();
   const [step, setStep] = useState(1);
   const [publishedProperty, setPublishedProperty] = useState(null);
@@ -310,8 +313,11 @@ const AddPropertyPage = () => {
   };
 
   return (
-    <section className="max-w-7xl sm:px-6 mt-10 mx-auto mb-8 px-4">
-      <div className="relative sm:mt-12 overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border border-white/10 rounded-[40px] backdrop-blur">
+    <section className="max-w-7xl sm:px-6 mt-6 sm:mt-10 mx-auto mb-8 px-4">
+      <div className="mb-5">
+        <BackButton label="Back to Home" fallback="/" />
+      </div>
+      <div className="relative overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border border-white/10 rounded-[40px] backdrop-blur">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
         </div>
@@ -354,11 +360,11 @@ const AddPropertyPage = () => {
                 style={{ width: `${(step / 4) * 100}%` }}
               />
             </div>
-            <div className="flex gap-1 text-[11px] text-neutral-400 font-geist">
-              <StepPill active={step === 1} label="Basics" />
-              <StepPill active={step === 2} label="Location & Specs" />
-              <StepPill active={step === 3} label="Media & Details" />
-              <StepPill active={step === 4} label="Preview & Publish" />
+            <div className="flex gap-1 text-[11px] font-geist">
+              <StepPill active={step === 1} label="Basics" isDark={isDark} />
+              <StepPill active={step === 2} label="Location & Specs" isDark={isDark} />
+              <StepPill active={step === 3} label="Media & Details" isDark={isDark} />
+              <StepPill active={step === 4} label="Preview & Publish" isDark={isDark} />
             </div>
           </div>
 
@@ -377,17 +383,19 @@ const AddPropertyPage = () => {
                       onChange={(e) => handleChange('title', e.target.value)}
                     />
                     <div className="space-y-1.5">
-                      <label className="text-xs text-neutral-300 font-geist">Status <span className="text-red-500">*</span></label>
+                      <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">Status <span className="text-red-500">*</span></label>
                       <div className="grid grid-cols-2 gap-2">
                         <ToggleChip
                           active={form.status === 'For sale'}
                           onClick={() => handleChange('status', 'For sale')}
                           label="For sale"
+                          isDark={isDark}
                         />
                         <ToggleChip
                           active={form.status === 'For rent'}
                           onClick={() => handleChange('status', 'For rent')}
                           label="For rent"
+                          isDark={isDark}
                         />
                       </div>
                     </div>
@@ -686,6 +694,7 @@ const AddPropertyPage = () => {
                               active={form.amenities[key]}
                               label={label}
                               onClick={() => handleAmenityToggle(key)}
+                              isDark={isDark}
                             />
                           ))}
                         </div>
@@ -733,7 +742,11 @@ const AddPropertyPage = () => {
                   type="button"
                   onClick={prevStep}
                   disabled={step === 1}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-neutral-200 hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed font-geist"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-geist font-medium transition-colors cursor-pointer ${
+                    isDark
+                      ? 'border-white/10 bg-white/5 text-neutral-200 hover:bg-white/10'
+                      : 'border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-900'
+                  } disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   <ArrowLeft className="w-3.5 h-3.5 stroke-[1.5]" />
                   Back
@@ -742,7 +755,11 @@ const AddPropertyPage = () => {
                   {step === 4 && (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-neutral-200 hover:bg-white/10 font-geist"
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-geist font-medium transition-colors cursor-pointer ${
+                        isDark
+                          ? 'border-white/10 bg-white/5 text-neutral-200 hover:bg-white/10'
+                          : 'border-zinc-300 bg-zinc-100 text-zinc-700 hover:bg-zinc-200 hover:text-zinc-900'
+                      }`}
                     >
                       Save as draft
                     </button>
@@ -751,10 +768,15 @@ const AddPropertyPage = () => {
                     type="button"
                     onClick={step === 4 ? handlePublish : nextStep}
                     disabled={isSubmitting}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-transparent bg-white px-4 py-1.5 text-xs font-geist font-medium tracking-tight text-neutral-900 hover:bg-white/90 disabled:opacity-50"
+                    className={`inline-flex items-center gap-1.5 rounded-full border border-transparent px-4 py-1.5 text-xs font-geist font-semibold tracking-tight transition-colors shadow-sm keep-white cursor-pointer ${
+                      isDark 
+                        ? 'bg-white text-zinc-950 hover:bg-zinc-200' 
+                        : 'bg-zinc-900 text-white hover:bg-zinc-800'
+                    }`}
+                    style={{ color: isDark ? '#09090b' : '#ffffff' }}
                   >
                     {step === 4 ? (isSubmitting ? 'Publishing...' : 'Publish listing') : 'Continue'}
-                    <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <ArrowRight className="w-3.5 h-3.5 stroke-[2]" style={{ color: isDark ? '#09090b' : '#ffffff' }} />
                   </button>
                 </div>
               </div>
@@ -820,12 +842,16 @@ const AddPropertyPage = () => {
 
 /* Small UI helpers */
 
-const StepPill = ({ active, label }) => (
+const StepPill = ({ active, label, isDark }) => (
   <span
-    className={`px-2 py-0.5 rounded-full border text-[11px] font-geist ${
+    className={`px-2.5 py-1 rounded-full border text-[11px] font-geist transition-colors ${
       active
-        ? 'border-white/70 text-neutral-50 bg-white/10'
-        : 'border-white/10 text-neutral-400'
+        ? isDark
+          ? 'border-white/70 text-neutral-50 bg-white/10 font-bold'
+          : 'border-zinc-900 text-zinc-950 bg-zinc-100 font-bold shadow-sm'
+        : isDark
+          ? 'border-white/10 text-neutral-400'
+          : 'border-zinc-300 text-zinc-600 font-medium'
     }`}
   >
     {label}
@@ -838,7 +864,7 @@ const CardSection = ({ title, icon, children }) => (
       <div className="w-8 h-8 rounded-full bg-white/5 border border-white/15 flex items-center justify-center text-neutral-100">
         {icon}
       </div>
-      <h2 className="text-sm font-geist text-neutral-100 tracking-tight">{title}</h2>
+      <h2 className="text-sm font-geist text-neutral-100 tracking-tight font-semibold">{title}</h2>
     </div>
     {children}
   </div>
@@ -846,23 +872,23 @@ const CardSection = ({ title, icon, children }) => (
 
 const InputField = ({ label, placeholder, value, onChange, type = 'text', required = false }) => (
   <div className="space-y-1.5">
-    <label className="text-xs text-neutral-300 font-geist">
-      {label} {required ? <span className="text-red-500">*</span> : <span className="text-neutral-500 ml-1">(Optional)</span>}
+    <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">
+      {label} {required ? <span className="text-red-500">*</span> : <span className="text-zinc-500 dark:text-neutral-500 ml-1">(Optional)</span>}
     </label>
     <input
       type={type}
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      className="w-full rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-white/40"
+      className="w-full rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-white/40 font-geist"
     />
   </div>
 );
 
 const InputIconField = ({ label, placeholder, value, onChange, icon, type = 'text', required = false }) => (
   <div className="space-y-1.5">
-    <label className="text-xs text-neutral-300 font-geist">
-      {label} {required ? <span className="text-red-500">*</span> : <span className="text-neutral-500 ml-1">(Optional)</span>}
+    <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">
+      {label} {required ? <span className="text-red-500">*</span> : <span className="text-zinc-500 dark:text-neutral-500 ml-1">(Optional)</span>}
     </label>
     <div className="relative">
       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50">{icon}</span>
@@ -871,38 +897,54 @@ const InputIconField = ({ label, placeholder, value, onChange, icon, type = 'tex
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className="w-full pl-9 pr-3 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md py-2.5 placeholder:text-white/40"
+        className="w-full pl-9 pr-3 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md py-2.5 placeholder:text-white/40 font-geist"
       />
     </div>
   </div>
 );
 
-const ToggleChip = ({ active, label, onClick }) => (
+const ToggleChip = ({ active, label, onClick, isDark }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`w-full inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-geist ${
+    className={`w-full inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-semibold font-geist transition-all shadow-sm cursor-pointer keep-white ${
       active
-        ? 'bg-white text-neutral-900'
-        : 'bg-black/20 text-neutral-200 border border-white/10 hover:bg-white/5'
+        ? isDark
+          ? 'bg-white text-zinc-950 border border-white'
+          : 'bg-zinc-900 text-white border border-zinc-900 shadow'
+        : isDark
+          ? 'bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 border border-zinc-700'
+          : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border border-zinc-300'
     }`}
+    style={{
+      color: active ? (isDark ? '#09090b' : '#ffffff') : (isDark ? '#d4d4d8' : '#0f172a')
+    }}
   >
-    {label}
+    <span style={{ color: active ? (isDark ? '#09090b' : '#ffffff') : (isDark ? '#d4d4d8' : '#0f172a') }}>
+      {label}
+    </span>
   </button>
 );
 
-const AmenityChip = ({ active, label, onClick }) => (
+const AmenityChip = ({ active, label, onClick, isDark }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-geist ${
+    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-geist cursor-pointer transition-colors ${
       active
-        ? 'bg-emerald-500/10 border-emerald-400/50 text-emerald-200'
-        : 'bg-white/5 border-white/10 text-neutral-100 hover:bg-white/10'
+        ? isDark
+          ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-300 font-semibold'
+          : 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold shadow-sm'
+        : isDark
+          ? 'bg-zinc-900/60 border-zinc-700 text-zinc-300 hover:bg-zinc-800'
+          : 'bg-zinc-100 border-zinc-300 text-zinc-800 hover:bg-zinc-200 font-medium'
     }`}
+    style={{
+      color: active ? (isDark ? '#6ee7b7' : '#064e3b') : (isDark ? '#d4d4d8' : '#1e293b')
+    }}
   >
-    <Check className="w-3.5 h-3.5 stroke-[1.5]" />
-    {label}
+    <Check className={`w-3.5 h-3.5 stroke-[2] ${active ? (isDark ? 'text-emerald-400' : 'text-emerald-700') : (isDark ? 'text-zinc-500' : 'text-zinc-400')}`} />
+    <span>{label}</span>
   </button>
 );
 

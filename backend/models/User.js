@@ -41,6 +41,10 @@ const UserloginSchema = new mongoose.Schema(
     resetOtp: String,
     resetOtpExpiry: Date,
 
+    // OTP registration verification
+    verificationOtp: String,
+    verificationOtpExpiry: Date,
+
     isVerified: {
       type: Boolean,
       default: false,

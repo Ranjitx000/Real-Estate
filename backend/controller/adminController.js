@@ -5,15 +5,58 @@ import Visit from "../models/Visit.js";
 import slugify from "slugify";
 import cloudinary from "../config/cloudinary.js";
 
-async function generateUniqueSlug(title) {
-  const base = slugify(title || "property", { lower: true, strict: true });
+async function generateUniqueSlug(title, details = {}, existingId = null) {
+  const parts = [];
+
+  if (details.propertyType) {
+    parts.push(details.propertyType);
+  }
+
+  if (details.bedrooms && Number(details.bedrooms) > 0) {
+    parts.push(`${details.bedrooms}bhk`);
+  }
+
+  if (title) {
+    parts.push(title);
+  }
+
+  if (details.city) {
+    parts.push(details.city);
+  }
+
+  const rawBase = parts.length > 0 ? parts.join(" ") : (title || "luxury-property");
+
+  let base = slugify(rawBase, {
+    lower: true,
+    strict: true,
+    trim: true,
+    remove: /[*+~.()'"!:@\/\\#?%&=]/g,
+  });
+
+  if (!base || base.length < 3) {
+    base = `property-${Date.now().toString(36)}`;
+  }
+
+  if (base.length > 80) {
+    base = base.substring(0, 80).replace(/-+$/, "");
+  }
+
   let slug = base;
   let i = 0;
-  while (await Property.exists({ slug })) {
+
+  while (true) {
+    const query = { slug };
+    if (existingId) {
+      query._id = { $ne: existingId };
+    }
+    const exists = await Property.exists(query);
+    if (!exists) break;
+
     i += 1;
     slug = `${base}-${Date.now().toString(36).slice(-4)}${i}`;
-    if (i > 5) break;
+    if (i > 10) break;
   }
+
   return slug;
 }
 
@@ -368,15 +411,19 @@ export const bulkImportProperties = async (req, res) => {
             }
         }
 
-        // Generate slug
-        const slug = await generateUniqueSlug(propData.title);
-        
         // Validate property type
         const validTypes = ["house", "apartment", "condo", "penthouse", "villa", "townhouse", "land"];
         let pType = propData.propertyType.toLowerCase();
         if (!validTypes.includes(pType)) {
             pType = "house"; // fallback or throw error, let's fallback
         }
+
+        // Generate keyword-rich SEO slug
+        const slug = await generateUniqueSlug(propData.title, {
+          propertyType: pType,
+          bedrooms: propData.bedrooms,
+          city: propData.city
+        });
 
         const newPropData = {
             title: propData.title,
@@ -415,6 +462,44 @@ export const bulkImportProperties = async (req, res) => {
     }
 
     res.status(200).json({ success: true, results });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Backfill SEO Slugs for all existing properties
+// @route   POST /api/v1/admin/properties/backfill-slugs
+// @access  Private/Admin
+export const backfillSlugs = async (req, res) => {
+  try {
+    const properties = await Property.find();
+    let updatedCount = 0;
+
+    for (const prop of properties) {
+      const city = prop.location?.city || '';
+      const richSlug = await generateUniqueSlug(
+        prop.title,
+        {
+          propertyType: prop.propertyType,
+          bedrooms: prop.bedrooms,
+          city,
+        },
+        prop._id
+      );
+
+      if (prop.slug !== richSlug) {
+        prop.slug = richSlug;
+        await prop.save();
+        updatedCount++;
+      }
+    }
+
+    res.json({
+      success: true,
+      message: `Successfully backfilled ${updatedCount} properties with keyword-rich SEO slugs`,
+      total: properties.length,
+      updated: updatedCount,
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

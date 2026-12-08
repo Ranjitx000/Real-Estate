@@ -28,8 +28,13 @@ import {
   CalendarClock,
   ArrowRight,
   ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
 import PropertyCard from '../component/PropertyCard';
+import BackButton from '../component/BackButton';
+import SEO from '../component/SEO';
 import { API } from '../config/api.js';
 
 const defaultImage = 'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg';
@@ -187,11 +192,23 @@ const PropertyDetailsPage = () => {
   }, [id]);
 
   if (loading) {
-    return <div className="text-center py-20 text-white">Loading property details...</div>;
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+        <div className="inline-flex items-center gap-2 text-neutral-300">
+          <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
+          <span>Loading property details...</span>
+        </div>
+      </div>
+    );
   }
 
   if (error || !property) {
-    return <div className="text-center py-20 text-red-400">{error || 'Property not found'}</div>;
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-20 text-center">
+        <BackButton label="Back to Listings" fallback="/Listing" className="mb-6 inline-flex" />
+        <div className="text-red-400 text-lg">{error || 'Property not found'}</div>
+      </div>
+    );
   }
 
   let images = [];
@@ -211,9 +228,104 @@ const PropertyDetailsPage = () => {
     property.locationCountry || property.location?.country
   ].filter(Boolean).join(', ') || (typeof property.location === 'string' ? property.location : 'New York');
 
+  // ── SEO & Structured Data ───────────────────────────────────────────────────
+  const city = property.locationCity || property.location?.city || '';
+  const state = property.locationState || property.location?.state || '';
+  const street = property.locationStreet || property.location?.street || '';
+  const postalCode = property.locationZip || property.location?.zip || '';
+  const country = property.locationCountry || property.location?.country || 'IN';
+  const typeFormatted = property.propertyType ? property.propertyType.charAt(0).toUpperCase() + property.propertyType.slice(1) : 'Property';
+  const isSold = property.status === 'sold' || property.approvalStatus === 'sold';
+  const statusFormatted = isSold ? 'Sold' : (property.status === 'for_rent' ? 'Rent' : 'Sale');
+  const bedText = property.bedrooms ? `${property.bedrooms} BHK ` : '';
+  const priceFormatted = property.price ? `₹${Number(property.price).toLocaleString('en-IN')}` : 'Price on Request';
+
+  const seoTitle = `${property.title} | ${bedText}${typeFormatted} for ${statusFormatted} in ${city || 'India'}`;
+  const seoDesc = `Explore ${property.title}, a ${bedText}${typeFormatted} for ${statusFormatted.toLowerCase()} in ${city ? `${city}, ${state}` : 'prime location'}. Listed at ${priceFormatted}. Featuring ${property.areaSqft ? `${property.areaSqft} sq.ft, ` : ''}${property.bedrooms ? `${property.bedrooms} bed, ` : ''}${property.bathrooms ? `${property.bathrooms} bath.` : ''} Schedule a visit today with EstateVault.`;
+  const canonicalUrl = `${window.location.origin}/property/${property.slug || property._id}`;
+
+  const breadcrumbs = [
+    { name: 'Home', path: '/' },
+    { name: 'Listings', path: '/Listing' },
+    ...(city ? [{ name: city, path: `/Listing?city=${encodeURIComponent(city)}` }] : []),
+    { name: property.title, path: `/property/${property.slug || property._id}` },
+  ];
+
+  const schemaType = property.propertyType === 'apartment' || property.propertyType === 'condo' 
+    ? 'Apartment' 
+    : (property.propertyType === 'villa' || property.propertyType === 'house' ? 'SingleFamilyResidence' : 'RealEstateListing');
+
+  const propertySchema = {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    '@id': `${canonicalUrl}#listing`,
+    'name': property.title,
+    'description': property.description || seoDesc,
+    'url': canonicalUrl,
+    'datePosted': property.createdAt || new Date().toISOString(),
+    'offers': {
+      '@type': 'Offer',
+      'price': property.price || 0,
+      'priceCurrency': property.currency || 'INR',
+      'availability': 'https://schema.org/InStock',
+      'businessFunction': property.status === 'for_rent' ? 'http://purl.org/goodrelations/v1#LeaseOut' : 'http://purl.org/goodrelations/v1#Sell',
+    },
+    'mainEntity': {
+      '@type': [schemaType, 'Product'],
+      'name': property.title,
+      'description': property.description || seoDesc,
+      'numberOfRooms': property.bedrooms || 1,
+      'numberOfBedrooms': property.bedrooms || 1,
+      'numberOfBathroomsTotal': property.bathrooms || 1,
+      ...(property.areaSqft ? {
+        'floorSize': {
+          '@type': 'QuantitativeValue',
+          'value': property.areaSqft,
+          'unitCode': 'FTK'
+        }
+      } : {}),
+      'address': {
+        '@type': 'PostalAddress',
+        'streetAddress': street,
+        'addressLocality': city,
+        'addressRegion': state,
+        'postalCode': postalCode,
+        'addressCountry': country
+      },
+      ...(property.location?.coordinates?.coordinates ? {
+        'geo': {
+          '@type': 'GeoCoordinates',
+          'longitude': property.location.coordinates.coordinates[0],
+          'latitude': property.location.coordinates.coordinates[1]
+        }
+      } : {}),
+      'image': images,
+      ...(property.amenities && property.amenities.length > 0 ? {
+        'amenityFeature': property.amenities.map(a => ({
+          '@type': 'LocationFeatureSpecification',
+          'name': typeof a === 'string' ? a : (a.label || a.name || 'Amenity'),
+          'value': true
+        }))
+      } : {})
+    }
+  };
+
   return (
-    <section className="max-w-7xl sm:px-6 mt-10 mx-auto mb-8 px-4">
-      <div className="relative sm:mt-12 overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border border-white/10 rounded-[40px] backdrop-blur">
+    <section className="max-w-7xl sm:px-6 mt-6 sm:mt-10 mx-auto mb-8 px-4">
+      <SEO
+        title={seoTitle}
+        description={seoDesc}
+        keywords={[property.propertyType, `${property.bedrooms} BHK`, city, state, 'real estate', 'property for sale', 'luxury homes']}
+        canonical={canonicalUrl}
+        ogType="article"
+        ogImage={images[0]}
+        breadcrumbs={breadcrumbs}
+        schema={propertySchema}
+      />
+      <div className="mb-5">
+        <BackButton label="Back to Listings" fallback="/Listing" />
+      </div>
+      <div className="relative overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border border-white/10 rounded-[40px] backdrop-blur">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
         </div>
@@ -240,20 +352,35 @@ const PropertyDetailsPage = () => {
             </div>
 
             <div className="space-y-2 text-right">
-              <div className="text-3xl sm:text-4xl font-geist tracking-tight font-medium text-neutral-50">
-                {typeof property.price === 'number' 
-                  ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: property.currency || 'INR', maximumFractionDigits: 0 }).format(property.price)
-                  : (property.price || 'Price on request')}
+              <div className="flex items-center justify-end gap-3 flex-wrap">
+                {isSold && (
+                  <span className="text-xs uppercase tracking-widest font-black text-white bg-red-600 px-3 py-1 rounded-md shadow-md border border-red-400/40 font-geist">
+                    SOLD
+                  </span>
+                )}
+                <div className="text-3xl sm:text-4xl font-geist tracking-tight font-medium text-neutral-50">
+                  {typeof property.price === 'number' 
+                    ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: property.currency || 'INR', maximumFractionDigits: 0 }).format(property.price)
+                    : (property.price || 'Price on request')}
+                </div>
               </div>
-              <p className="text-xs text-neutral-400 font-geist">Available for immediate closing</p>
+              <p className={`text-xs font-geist ${isSold ? 'text-red-400 font-semibold' : 'text-neutral-400'}`}>
+                {isSold ? 'This property has been sold' : 'Available for immediate closing'}
+              </p>
               <div className="inline-flex items-center gap-2 mt-2">
-                <span className={`rounded-full border px-2 py-0.5 text-[11px] font-geist uppercase tracking-wide ${
-                  property.status === 'for_rent' 
-                    ? 'bg-blue-500/10 text-blue-300 border-blue-500/30' 
-                    : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                }`}>
-                  {property.status === 'for_rent' ? 'For Rent' : 'For Sale'}
-                </span>
+                {isSold ? (
+                  <span className="rounded-full bg-red-600 text-white font-bold border border-red-500/50 px-3 py-0.5 text-[11px] font-geist uppercase tracking-wider shadow-sm">
+                    SOLD
+                  </span>
+                ) : (
+                  <span className={`rounded-full border px-2 py-0.5 text-[11px] font-geist uppercase tracking-wide ${
+                    property.status === 'for_rent' 
+                      ? 'bg-blue-500/10 text-blue-300 border-blue-500/30' 
+                      : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                  }`}>
+                    {property.status === 'for_rent' ? 'For Rent' : 'For Sale'}
+                  </span>
+                )}
                 <span className="rounded-full bg-white/5 text-neutral-200 border border-white/10 px-2 py-0.5 text-[11px] font-geist uppercase tracking-wide">
                   Verified Listing
                 </span>
@@ -269,9 +396,19 @@ const PropertyDetailsPage = () => {
                 <img
                   src={images[activeImage]}
                   alt="Main property"
-                  className="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-[1.03]"
+                  className={`w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-[1.03] ${
+                    isSold ? 'grayscale-[20%]' : ''
+                  }`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+                {/* Prominent SOLD Badge Overlay on Image */}
+                {isSold && (
+                  <div className="absolute top-4 left-4 z-20 flex items-center gap-2 bg-red-600 text-white font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-lg shadow-xl tracking-widest uppercase border border-red-400/40 font-geist">
+                    <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                    <span>SOLD</span>
+                  </div>
+                )}
               </div>
 
               {/* Top-right floating actions */}
@@ -491,85 +628,160 @@ const PropertyDetailsPage = () => {
 
             {/* Right: contact / book tour card */}
             <div className="space-y-4">
-              <div className="bg-black/40 border border-white/10 rounded-2xl p-4 sm:p-5 backdrop-blur-xl">
+              <div className="bg-white dark:bg-black/40 border border-slate-200 dark:border-white/10 rounded-2xl p-4 sm:p-5 shadow-lg shadow-slate-200/50 dark:shadow-none backdrop-blur-xl transition-colors">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-sm font-geist text-neutral-100">
-                    EV
+                  <div className="w-10 h-10 rounded-full bg-indigo-50 border border-indigo-200 dark:bg-indigo-500/20 dark:border-indigo-500/30 flex items-center justify-center text-sm font-geist font-bold text-indigo-700 dark:text-indigo-300">
+                    {(property?.agent?.name || property?.owner?.name || 'EV').charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="text-xs text-neutral-300 font-geist">Listed by</p>
-                    <p className="text-sm text-neutral-100 font-geist font-medium">
-                      EstateVault Premier Team
+                    <p className="text-xs text-slate-500 dark:text-neutral-400 font-geist font-medium">Listed by</p>
+                    <p className="text-sm text-slate-900 dark:text-neutral-100 font-geist font-bold">
+                      {property?.agent?.name || property?.owner?.name || 'EstateVault Premier Team'}
                     </p>
-                    <p className="text-[11px] text-neutral-400 font-geist">
-                      Response time • &lt; 10 minutes
+                    <p className="text-[11px] text-slate-500 dark:text-neutral-400 font-geist font-medium">
+                      {property?.agent?.phone ? `Direct • ${property.agent.phone}` : 'Response time • < 10 minutes'}
                     </p>
                   </div>
                 </div>
 
-                <form className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <InputField label="Full name" placeholder="Your name" />
-                    <InputField label="Email" placeholder="you@example.com" type="email" />
+                {/* Feedback Alerts */}
+                {isSold && (
+                  <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-950 dark:bg-red-950/80 dark:border-red-500/50 dark:text-red-200 text-xs font-geist flex items-start gap-2.5 shadow-sm">
+                    <AlertCircle className="w-4 h-4 text-amber-700 dark:text-red-400 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-amber-950 dark:text-white block uppercase tracking-wide mb-0.5">Property Sold</span>
+                      <span className="text-amber-900 dark:text-red-200 font-medium">This property has been sold and is off market. You can still message the listing agent below to ask about similar available homes.</span>
+                    </div>
                   </div>
-                  <InputField label="Phone" placeholder="+1 (555) 000‑0000" />
+                )}
+
+                {leadSuccessMsg && (
+                  <div className="mb-4 p-3.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-950 dark:bg-emerald-950/90 dark:border-emerald-500/50 dark:text-emerald-100 text-xs sm:text-sm font-geist flex items-start gap-2.5 shadow-sm">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="flex-1 leading-snug font-bold text-emerald-950 dark:text-emerald-100">
+                      {leadSuccessMsg}
+                    </div>
+                  </div>
+                )}
+
+                {leadErrorMsg && (
+                  <div className="mb-4 p-3.5 rounded-xl bg-rose-100 border-2 border-rose-500 text-rose-950 dark:bg-rose-950/90 dark:border-rose-500/50 dark:text-rose-100 text-xs sm:text-sm font-geist flex items-start gap-2.5 shadow-sm">
+                    <AlertCircle className="w-5 h-5 text-rose-700 dark:text-rose-400 shrink-0 mt-0.5" />
+                    <div className="flex-1 leading-snug font-bold text-rose-950 dark:text-rose-100">
+                      {leadErrorMsg}
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleBookTour} className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <InputField 
+                      label="Full name" 
+                      placeholder="Your name" 
+                      value={buyerName}
+                      onChange={(e) => setBuyerName(e.target.value)}
+                    />
+                    <InputField 
+                      label="Email" 
+                      placeholder="you@example.com" 
+                      type="email" 
+                      value={buyerEmail}
+                      onChange={(e) => setBuyerEmail(e.target.value)}
+                    />
+                  </div>
+                  <InputField 
+                    label="Phone" 
+                    placeholder="+91 9876543210" 
+                    value={buyerPhone}
+                    onChange={(e) => setBuyerPhone(e.target.value)}
+                    required
+                  />
 
                   <div className="space-y-1.5">
-                    <label className="text-xs text-neutral-300 font-geist">
-                      Preferred tour date & time
-                    </label>
+                    <div className="flex items-center justify-between text-xs text-slate-800 dark:text-neutral-200 font-geist font-semibold">
+                      <label>Preferred tour date & time</label>
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400/90 font-medium">*Date required</span>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.1fr),minmax(0,1fr)] gap-2">
                       <div className="relative">
-                        <CalendarClock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 stroke-[1.5]" />
+                        <CalendarClock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-white/50 stroke-[1.5]" />
                         <input
                           type="date"
-                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md"
+                          value={tourDate}
+                          onChange={(e) => setTourDate(e.target.value)}
+                          min={new Date().toISOString().split('T')[0]}
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-slate-50 text-slate-900 border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-black/20 dark:text-white dark:border-white/10 font-medium cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
+                          required
                         />
                       </div>
                       <div className="relative">
-                        <CalendarClock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 stroke-[1.5]" />
+                        <CalendarClock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-white/50 stroke-[1.5]" />
                         <input
                           type="time"
-                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md"
+                          value={tourTime}
+                          onChange={(e) => setTourTime(e.target.value)}
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-slate-50 text-slate-900 border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-black/20 dark:text-white dark:border-white/10 font-medium cursor-pointer [color-scheme:light] dark:[color-scheme:dark]"
                         />
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="text-xs text-neutral-300 font-geist">Message</label>
+                    <label className="text-xs text-slate-800 dark:text-neutral-200 font-geist font-semibold">Message (Optional)</label>
                     <textarea
                       rows={3}
-                      placeholder="Share any questions or timing preferences..."
-                      className="w-full rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-white/40 resize-none"
+                      value={buyerMessage}
+                      onChange={(e) => setBuyerMessage(e.target.value)}
+                      placeholder="Share any questions, specific requests, or timing preferences..."
+                      className="w-full rounded-xl text-sm bg-slate-50 text-slate-900 border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-black/20 dark:text-white dark:border-white/10 px-3 py-2.5 placeholder:text-slate-400 dark:placeholder:text-white/40 resize-none font-geist font-medium"
                     />
                   </div>
 
                   <div className="space-y-2 pt-1">
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium tracking-tight text-neutral-900 bg-white hover:bg-white/90 border-0 transition-all font-geist"
+                      disabled={isSold || submittingAction === 'tour'}
+                      className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold tracking-tight border-0 transition-all font-geist shadow-md ${
+                        isSold
+                          ? 'bg-neutral-800 text-neutral-400 cursor-not-allowed opacity-80'
+                          : 'text-white bg-slate-900 hover:bg-slate-800 dark:text-neutral-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer'
+                      }`}
                     >
-                      <Calendar className="w-4 h-4 stroke-[1.5]" />
-                      Book a tour
+                      {isSold ? (
+                        <span>Property is Sold</span>
+                      ) : submittingAction === 'tour' ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-current" />
+                          <span>Scheduling Tour...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Calendar className="w-4 h-4 stroke-[2]" />
+                          <span>Book a tour</span>
+                        </>
+                      )}
                     </button>
                     <button
                       type="button"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium tracking-tight text-neutral-200 bg-white/5 hover:bg-white/10 border border-white/15 transition-all font-geist"
+                      onClick={handleContactAgent}
+                      disabled={submittingAction === 'inquiry'}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold tracking-tight text-slate-800 bg-slate-100 hover:bg-slate-200 border border-slate-300 dark:text-neutral-200 dark:bg-white/5 dark:hover:bg-white/10 dark:border-white/15 disabled:opacity-50 disabled:cursor-not-allowed transition-all font-geist cursor-pointer"
                     >
-                      <Phone className="w-4 h-4 stroke-[1.5]" />
-                      Contact agent
-                    </button>
-                    <button
-                      type="button"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs text-neutral-300 hover:text-neutral-100 font-geist"
-                    >
-                      <Mail className="w-3.5 h-3.5 stroke-[1.5]" />
-                      Get financing & pre‑approval options
+                      {submittingAction === 'inquiry' ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-current" />
+                          <span>Sending Inquiry...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Phone className="w-4 h-4 stroke-[2]" />
+                          <span>{isSold ? 'Inquire about similar homes' : 'Contact agent'}</span>
+                        </>
+                      )}
                     </button>
                   </div>
 
-                  <p className="text-[10px] text-neutral-500 font-geist mt-1">
+                  <p className="text-[10px] text-slate-500 dark:text-neutral-400 font-geist mt-1 text-center font-medium">
                     By booking a tour you agree to be contacted by EstateVault and its partners about
                     this property.
                   </p>
@@ -668,15 +880,15 @@ const Tag = ({ icon, label }) => (
 
 const InputField = ({ label, placeholder, value, onChange, type = 'text', required = false }) => (
   <div className="space-y-1.5">
-    <label className="text-xs text-neutral-300 font-geist">
-      {label} {required && <span className="text-red-400">*</span>}
+    <label className="text-xs text-slate-800 dark:text-neutral-200 font-geist font-semibold">
+      {label} {required && <span className="text-rose-600 dark:text-red-400">*</span>}
     </label>
     <input
       type={type}
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      className="w-full rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-white/40"
+      className="w-full rounded-xl text-sm bg-slate-50 text-slate-900 border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-black/20 dark:text-white dark:border-white/10 dark:focus:ring-white/20 dark:focus:border-white/20 px-3.5 py-2.5 placeholder:text-slate-400 dark:placeholder:text-white/40 font-medium transition-all"
     />
   </div>
 );

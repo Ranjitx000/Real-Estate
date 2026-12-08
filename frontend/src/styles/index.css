@@ -1,3 +1,744 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────
+   KEYFRAME ANIMATIONS
+───────────────────────────────────────────────────────────── */
+@keyframes checkmarkDraw {
+  0% {
+    stroke-dashoffset: 50;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes circlePop {
+  0% {
+    transform: scale(0.3) translateY(20px);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.05) translateY(-5px);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.97) translateY(2px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.18);
+  }
+}
+
+.animate-circle-pop {
+  animation: circlePop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-checkmark {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: checkmarkDraw 0.6s cubic-bezier(0.65, 0, 0.45, 1) 0.25s forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+
+/* ── PREMIUM LOADER ANIMATIONS ───────────────────────────────── */
+@keyframes loaderSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loaderSpinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes loaderShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes loaderGlowPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.animate-loader-spin {
+  animation: loaderSpinSlow 12s linear infinite;
+}
+
+.animate-loader-spin-reverse {
+  animation: loaderSpinReverse 8s linear infinite;
+}
+
+.animate-loader-shimmer {
+  animation: loaderShimmer 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-loader-glow {
+  animation: loaderGlowPulse 4s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   THEME STYLING: LIGHT (WHITE) MODE VS DARK MODE
+───────────────────────────────────────────────────────────── */
+
+/* Default Root & Smooth Transitions */
+html {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ── LIGHT / WHITE MODE SPECIFIC OVERRIDES ─────────────────── */
+html.light {
+  color-scheme: light;
+}
+
+html.light,
+html.light body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Glass Cards & Major Content Containers */
+html.light .bg-black\/80,
+html.light .bg-black\/85,
+html.light .bg-black\/90,
+html.light .bg-black\/95,
+html.light .bg-neutral-950 {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
+}
+
+/* Inner Panels, Search Containers & Sub-cards */
+html.light .bg-black\/60,
+html.light .bg-black\/50,
+html.light .bg-black\/40,
+html.light .bg-black\/30,
+html.light .bg-black\/20,
+html.light .bg-black\/10 {
+  background-color: rgba(248, 250, 252, 0.92) !important;
+  border-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+/* Stat cards & small container blocks */
+html.light .bg-neutral-800,
+html.light .bg-neutral-800\/80,
+html.light .bg-neutral-800\/50,
+html.light .bg-neutral-800\/20 {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Property Cards */
+html.light .bg-neutral-900,
+html.light .bg-neutral-900\/90,
+html.light .bg-neutral-900\/80,
+html.light .bg-neutral-900\/50 {
+  background-color: #ffffff !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 6px 20px -2px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Subtle chip backgrounds & pills */
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+  background-color: rgba(241, 245, 249, 0.9) !important;
+  border-color: rgba(203, 213, 225, 0.7) !important;
+}
+
+html.light .hover\:bg-white\/10:hover,
+html.light .hover\:bg-white\/20:hover {
+  background-color: rgba(226, 232, 240, 0.95) !important;
+}
+
+/* Borders */
+html.light .border-white\/10,
+html.light .border-white\/20,
+html.light .border-white\/5,
+html.light .border-white\/15 {
+  border-color: rgba(226, 232, 240, 0.9) !important;
+}
+
+/* Table divides */
+html.light .divide-white\/10 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-white\/5 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
+/* Floating Navbar in Light Mode */
+html.light header .bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(226, 232, 240, 0.9) !important;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08) !important;
+}
+
+/* Navbar Logo Title & Links */
+html.light header .text-white,
+html.light header span.text-white {
+  color: #0f172a !important;
+}
+
+html.light header a.text-neutral-300 {
+  color: #475569 !important;
+}
+
+html.light header a.text-neutral-300:hover {
+  color: #0f172a !important;
+}
+
+/* Sign up button in light mode */
+html.light header a[href="/register"],
+html.light footer a.bg-white {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html.light header a[href="/register"]:hover,
+html.light footer a.bg-white:hover {
+  background-color: #1e293b !important;
+}
+
+/* Text Hierarchy in Light Mode */
+html.light .text-neutral-50,
+html.light .text-neutral-100,
+html.light .text-zinc-50,
+html.light .text-zinc-100,
+html.light .text-slate-50,
+html.light .text-slate-100,
+html.light .text-gray-50,
+html.light .text-gray-100 {
+  color: #0f172a;
+}
+
+html.light .text-neutral-200,
+html.light .text-zinc-200,
+html.light .text-slate-200,
+html.light .text-gray-200 {
+  color: #1e293b;
+}
+
+html.light .text-neutral-300,
+html.light .text-zinc-300,
+html.light .text-slate-300,
+html.light .text-gray-300 {
+  color: #334155;
+}
+
+html.light .text-neutral-400,
+html.light .text-zinc-400,
+html.light .text-slate-400,
+html.light .text-gray-400 {
+  color: #475569;
+}
+
+html.light .text-neutral-500,
+html.light .text-zinc-500,
+html.light .text-slate-500,
+html.light .text-gray-500 {
+  color: #64748b;
+}
+
+/* Ensure all headings in light mode default to solid deep dark text */
+html.light h1,
+html.light h2,
+html.light h3,
+html.light h4 {
+  color: #0f172a;
+}
+
+/* General text-white override for titles/body sitting directly on light page surfaces */
+html.light .text-white {
+  color: #0f172a;
+}
+
+/* Secondary & Muted Text in Light Mode */
+html.light .text-neutral-200 {
+  color: #1e293b;
+}
+
+html.light .text-neutral-300 {
+  color: #334155;
+}
+
+html.light .text-neutral-400 {
+  color: #64748b;
+}
+
+html.light .text-neutral-500 {
+  color: #64748b;
+}
+
+/* Fix washed-out semi-transparent white text and icons in Light Mode */
+html.light .text-white\/30,
+html.light .text-white\/40,
+html.light .text-white\/50 {
+  color: #64748b;
+}
+
+html.light .text-white\/60,
+html.light .text-white\/70 {
+  color: #475569;
+}
+
+html.light .text-white\/80,
+html.light .text-white\/90 {
+  color: #1e293b;
+}
+
+/* Form Submit / CTA buttons designed as white-on-dark: invert to solid dark on light cards */
+html.light form button[type="submit"].bg-white,
+html.light button.bg-white.text-neutral-900,
+html.light .btn-dark-invert {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+html.light form button[type="submit"].bg-white:hover,
+html.light button.bg-white.text-neutral-900:hover,
+html.light .btn-dark-invert:hover {
+  background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+html.light form button[type="submit"].bg-white *,
+html.light button.bg-white.text-neutral-900 *,
+html.light .btn-dark-invert * {
+  color: #ffffff !important;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   CRITICAL PRIORITY: ALL DARK BUTTONS, BADGES & OVERLAYS IN LIGHT MODE
+   MUST UNCONDITIONALLY RENDER PURE CRISP WHITE TEXT & ICONS
+───────────────────────────────────────────────────────────── */
+html.light button[class*="bg-zinc-9"],
+html.light button[class*="bg-zinc-8"],
+html.light button[class*="bg-slate-9"],
+html.light button[class*="bg-slate-8"],
+html.light button[class*="bg-neutral-9"],
+html.light button[class*="bg-neutral-8"],
+html.light button[class*="bg-gray-9"],
+html.light button[class*="bg-black"],
+html.light button[class*="bg-indigo-"],
+html.light button[class*="bg-blue-"],
+html.light button[class*="bg-emerald-"],
+html.light button[class*="bg-red-"],
+html.light button[class*="bg-rose-"],
+html.light a[class*="bg-zinc-9"],
+html.light a[class*="bg-zinc-8"],
+html.light a[class*="bg-slate-9"],
+html.light a[class*="bg-slate-8"],
+html.light a[class*="bg-neutral-9"],
+html.light a[class*="bg-neutral-8"],
+html.light a[class*="bg-gray-9"],
+html.light a[class*="bg-black"],
+html.light a[class*="bg-indigo-"],
+html.light a[class*="bg-blue-"],
+html.light a[class*="bg-emerald-"],
+html.light a[class*="bg-red-"],
+html.light a[class*="bg-rose-"],
+html.light [class*="bg-red-600"],
+html.light [class*="bg-rose-600"],
+html.light [class*="bg-emerald-600"],
+html.light [class*="bg-blue-600"],
+html.light [class*="bg-indigo-600"],
+html.light .keep-white,
+html.light .badge-sold,
+html.light [class*="badge-sold"],
+html.light .hero-banner-heading,
+html.light .hero-banner-subtext {
+  color: #ffffff !important;
+}
+
+/* All child elements (spans, text, svgs, paths) inside dark buttons/elements */
+html.light button[class*="bg-zinc-9"] *,
+html.light button[class*="bg-zinc-8"] *,
+html.light button[class*="bg-slate-9"] *,
+html.light button[class*="bg-slate-8"] *,
+html.light button[class*="bg-neutral-9"] *,
+html.light button[class*="bg-neutral-8"] *,
+html.light button[class*="bg-gray-9"] *,
+html.light button[class*="bg-black"] *,
+html.light button[class*="bg-indigo-"] *,
+html.light button[class*="bg-blue-"] *,
+html.light button[class*="bg-emerald-"] *,
+html.light button[class*="bg-red-"] *,
+html.light button[class*="bg-rose-"] *,
+html.light a[class*="bg-zinc-9"] *,
+html.light a[class*="bg-zinc-8"] *,
+html.light a[class*="bg-slate-9"] *,
+html.light a[class*="bg-slate-8"] *,
+html.light a[class*="bg-neutral-9"] *,
+html.light a[class*="bg-neutral-8"] *,
+html.light a[class*="bg-gray-9"] *,
+html.light a[class*="bg-black"] *,
+html.light a[class*="bg-indigo-"] *,
+html.light a[class*="bg-blue-"] *,
+html.light a[class*="bg-emerald-"] *,
+html.light a[class*="bg-red-"] *,
+html.light a[class*="bg-rose-"] *,
+html.light [class*="bg-red-600"] *,
+html.light [class*="bg-rose-600"] *,
+html.light [class*="bg-emerald-600"] *,
+html.light [class*="bg-blue-600"] *,
+html.light [class*="bg-indigo-600"] *,
+html.light .keep-white *,
+html.light .badge-sold *,
+html.light [class*="badge-sold"] * {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   HERO SEARCH PROPERTY SECTION (WHITE / LIGHT MODE FIX)
+───────────────────────────────────────────────────────────── */
+html.light .hero-banner-heading,
+html.light .hero-banner-subtext {
+  color: #ffffff !important;
+}
+
+html.light .hero-search-box {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: rgba(226, 232, 240, 0.95) !important;
+  box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
+}
+
+/* Buy / Rent toggle */
+html.light .hero-toggle-container {
+  background-color: #f1f5f9 !important;
+  border-color: #e2e8f0 !important;
+}
+html.light .hero-search-toggle {
+  color: #64748b !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+}
+html.light .hero-search-toggle:hover {
+  background-color: rgba(226, 232, 240, 0.7) !important;
+  color: #0f172a !important;
+}
+html.light .hero-search-toggle.active {
+  background-color: #ffffff !important;
+  color: #4f46e5 !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08) !important;
+  font-weight: 600 !important;
+}
+
+/* Inputs & Selects in Hero Search */
+html.light .hero-search-input,
+html.light .hero-search-select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+html.light .hero-search-input::placeholder {
+  color: #94a3b8 !important;
+}
+html.light .hero-search-input:focus,
+html.light .hero-search-select:focus {
+  border-color: #6366f1 !important;
+  outline: none !important;
+}
+html.light .hero-search-select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Input Icons */
+html.light .hero-input-icon {
+  color: #64748b !important;
+}
+
+/* GPS Button */
+html.light .hero-gps-button {
+  background-color: rgba(99, 102, 241, 0.12) !important;
+  color: #4f46e5 !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+html.light .hero-gps-button svg {
+  color: #4f46e5 !important;
+}
+html.light .hero-gps-button:hover {
+  background-color: rgba(99, 102, 241, 0.22) !important;
+}
+
+/* Submit Search Button */
+html.light .hero-search-submit {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35) !important;
+}
+html.light .hero-search-submit:hover {
+  background-color: #4338ca !important;
+}
+html.light .hero-search-submit svg,
+html.light .hero-search-submit span {
+  color: #ffffff !important;
+}
+
+/* Quick Explore Footer inside Hero Search */
+html.light .hero-quick-explore {
+  border-color: #e2e8f0 !important;
+}
+html.light .hero-quick-label {
+  color: #64748b !important;
+}
+html.light .hero-quick-pill {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #e2e8f0 !important;
+}
+html.light .hero-quick-pill:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* Fix dropdown options and selects in Light Mode */
+html.light select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Fix SVG icons and symbols in Light Mode */
+html.light svg.text-white\/50,
+html.light svg.text-white\/40,
+html.light svg.text-white\/60 {
+  color: #64748b !important;
+}
+
+/* High Contrast Accent Text for Light Mode */
+html.light .text-indigo-200,
+html.light .text-indigo-300 {
+  color: #4338ca !important;
+}
+
+html.light .text-sky-200,
+html.light .text-sky-300 {
+  color: #0369a1 !important;
+}
+
+html.light .text-emerald-200,
+html.light .text-emerald-300 {
+  color: #047857 !important;
+}
+
+html.light .text-pink-200,
+html.light .text-pink-300 {
+  color: #be185d !important;
+}
+
+html.light .text-purple-200,
+html.light .text-purple-300 {
+  color: #6d28d9 !important;
+}
+
+html.light .text-amber-200,
+html.light .text-amber-300 {
+  color: #b45309 !important;
+}
+
+/* Form Inputs, Selects & Textareas in Light Mode */
+html.light input:not([type="checkbox"]):not([type="radio"]),
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Property card button hover interaction in Light Mode */
+html.light article .bg-white\/10 {
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light article:hover .bg-white\/10 {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Top Glow Gradients in Cards - soften in Light Mode */
+html.light .bg-gradient-to-b.from-white\/10 {
+  background-image: linear-gradient(to bottom, rgba(241, 245, 249, 0.4), rgba(248, 250, 252, 0.1), transparent) !important;
+}
+
+/* Modals & Drawers in Light Mode */
+html.light .fixed.inset-0.z-\[999\].bg-black\/85,
+html.light .fixed.inset-0.z-50.bg-black\/80,
+html.light .fixed.inset-0.z-\[100\].bg-black\/80 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+
+html.light .fixed.inset-0.z-\[999\].bg-black\/85 > div,
+html.light .fixed.inset-0.z-50.bg-black\/80 > div,
+html.light .fixed.inset-0.z-\[100\].bg-black\/80 > div {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15) !important;
+}
+
+/* Mobile drawer container */
+html.light .fixed.inset-0.z-\[999\].bg-black\/85.md\:hidden {
+  background-color: rgba(255, 255, 255, 0.98) !important;
+  color: #0f172a !important;
+}
+
+html.light .fixed.inset-0.z-\[999\].bg-black\/85.md\:hidden .text-white,
+html.light .fixed.inset-0.z-\[999\].bg-black\/85.md\:hidden .text-neutral-200 {
+  color: #0f172a !important;
+}
+
+html.light .fixed.inset-0.z-\[999\].bg-black\/85.md\:hidden .border-white\/10 {
+  border-color: #e2e8f0 !important;
+}
+
+/* ── DARK MODE SPECIFIC ───────────────────────────────────── */
+html.dark {
+  color-scheme: dark !important;
+}
+
+html.dark,
+html.dark body {
+  background-color: #070b14 !important;
+  color: #f1f5f9 !important;
+}
+
+/* Ensure readable contrast for slate text shades in Dark Mode */
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+
+html.dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-neutral-400,
+html.dark .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+/* Ensure all form inputs, selects & options are properly styled in dark mode */
+html.dark select,
+html.dark select option,
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea {
+  color-scheme: dark !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+html.dark select option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Ensure borders, tables and cards have crisp visibility in dark mode */
+html.dark .border-slate-800 {
+  border-color: #1e293b !important;
+}
+
+html.dark .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b !important;
+}
+
+html.dark thead {
+  background-color: #111827 !important;
+  color: #94a3b8 !important;
+}
+
+html.dark tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.5) !important;
+}
+
+
+
+/* ── HIDE SCROLLBAR GLOBALLY ─────────────────────────────── */
+/* Hides scrollbars across Chrome, Safari, Opera, Firefox, Edge while preserving smooth scroll */
+html,
+body,
+* {
+  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important; /* IE and Edge */
+}
+
+::-webkit-scrollbar {
+  display: none !important; /* Chrome, Safari, Opera */
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+}
+
+/* Reusable utility class */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+

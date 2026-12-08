@@ -23,14 +23,16 @@ export const buildPropertyFilter = (query = {}) => {
 
   const filter = {};
 
-  // City / State (case-insensitive exact match)
+  // City / State (case-insensitive substring match)
   if (city) {
-    const safe = escapeRegExp(city.trim());
-    filter["location.city"] = new RegExp(`^${safe}$`, "i");
+    const cleanCity = city.split(',')[0].trim();
+    const safe = escapeRegExp(cleanCity);
+    filter["location.city"] = new RegExp(safe, "i");
   }
   if (state) {
-    const safe = escapeRegExp(state.trim());
-    filter["location.state"] = new RegExp(`^${safe}$`, "i");
+    const cleanState = state.split(',')[0].trim();
+    const safe = escapeRegExp(cleanState);
+    filter["location.state"] = new RegExp(safe, "i");
   }
 
   // Exact price override (if provided)
@@ -92,13 +94,15 @@ export const buildPropertyFilter = (query = {}) => {
     if (arr.length) filter.tags = { $in: arr };
   }
 
-  // Text search (title OR description)
+  // Text search (title, description, city, or street)
   if (search) {
     const s = escapeRegExp(String(search).trim());
     if (s.length) {
       filter.$or = [
         { title: { $regex: s, $options: "i" } },
         { description: { $regex: s, $options: "i" } },
+        { "location.city": { $regex: s, $options: "i" } },
+        { "location.street": { $regex: s, $options: "i" } },
       ];
     }
   }

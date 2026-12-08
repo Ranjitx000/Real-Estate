@@ -15,10 +15,12 @@ export const API_BASE = BASE;
 export const API = {
   // ── Auth ────────────────────────────────────────────────────────────────────
   auth: {
-    login:         `${BASE}/auth/login`,
-    register:      `${BASE}/auth/register`,
-    forgotPassword:`${BASE}/auth/forgot-password`,
-    resetPassword: `${BASE}/auth/reset-password`,
+    login:                 `${BASE}/auth/login`,
+    register:              `${BASE}/auth/register`,
+    verifyOtp:             `${BASE}/auth/verify-otp`,
+    resendVerificationOtp: `${BASE}/auth/resend-verification-otp`,
+    forgotPassword:        `${BASE}/auth/forgot-password`,
+    resetPassword:         `${BASE}/auth/reset-password`,
   },
 
   // ── Properties ──────────────────────────────────────────────────────────────
@@ -39,6 +41,13 @@ export const API = {
     favorite: (id) => `${BASE}/api/v1/property/${id}/favorite`,
   },
 
+  // ── Agent ───────────────────────────────────────────────────────────────────
+  agent: {
+    dashboard: `${BASE}/api/v1/agent/dashboard`,
+    updateInquiry: (id) => `${BASE}/api/v1/agent/inquiry/${id}`,
+    updateVisit: (id) => `${BASE}/api/v1/agent/visit/${id}`,
+  },
+
   // ── Admin ───────────────────────────────────────────────────────────────────
   admin: {
     analytics: `${BASE}/api/v1/admin/analytics`,
@@ -49,6 +58,8 @@ export const API = {
     updatePropertyStatus: (id) => `${BASE}/api/v1/admin/properties/${id}/status`,
     updatePropertyGeneral: (id) => `${BASE}/api/v1/admin/properties/${id}`,
     deleteProperty: (id) => `${BASE}/api/v1/admin/properties/${id}`,
+    bulkImport: `${BASE}/api/v1/admin/properties/bulk`,
+    backfillSlugs: `${BASE}/api/v1/admin/properties/backfill-slugs`,
     inquiries: `${BASE}/api/v1/admin/inquiries`,
     updateInquiry: (id) => `${BASE}/api/v1/admin/inquiries/${id}`,
     visits: `${BASE}/api/v1/admin/visits`,

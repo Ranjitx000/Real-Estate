@@ -32,26 +32,51 @@ const PropertyCard = ({ property }) => {
   const baths = property.bathrooms || property.baths || 0;
   const sqft = property.areaSqft || property.sqft || 0;
   
+  const isSold = property.status === 'sold' || property.approvalStatus === 'sold';
+
   // Defensive check for badge
-  const badgeText = property.badge?.text || (property.status === 'for_sale' ? 'For Sale' : (property.status === 'for_rent' ? 'For Rent' : property.status));
-  const badgeColor = property.badge?.color || 'bg-blue-500/80';
-  const badgeTextColor = property.badge?.textColor || 'text-white';
+  let badgeText = property.badge?.text;
+  let badgeColor = property.badge?.color || 'bg-blue-500/80';
+  let badgeTextColor = property.badge?.textColor || 'text-white';
+
+  if (isSold) {
+    badgeText = 'SOLD';
+    badgeColor = 'bg-red-600';
+    badgeTextColor = 'text-white';
+  } else if (!badgeText) {
+    badgeText = property.status === 'for_sale' ? 'For Sale' : (property.status === 'for_rent' ? 'For Rent' : property.status);
+    badgeColor = property.status === 'for_rent' ? 'bg-blue-500/80' : 'bg-emerald-600/80';
+  }
+
+  const slugOrId = property.slug || id;
 
   return (
-    <Link to={`/property/${id}`}>
+    <Link to={`/property/${slugOrId}`}>
       <article className="group overflow-hidden bg-neutral-900/90 border border-white/10 rounded-xl h-full shadow-lg hover:shadow-2xl transition-all duration-300">
         <div className="relative aspect-[16/10] overflow-hidden">
           <img
             src={mainImage}  
             alt={title}
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            width="400"
+            height="250"
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
+              isSold ? 'grayscale-[25%]' : ''
+            }`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           
-          {badgeText && (
-            <div className={`absolute top-3 left-3 text-[10px] uppercase tracking-wider font-bold ${badgeTextColor} ${badgeColor} backdrop-blur-md rounded-full px-3 py-1 border border-white/20 font-geist`}>
-              {badgeText}
+          {isSold ? (
+            <div className="absolute top-3 left-3 z-10 text-[11px] uppercase tracking-widest font-black text-white bg-red-600 px-3 py-1 rounded-md shadow-lg border border-red-400/40 font-geist">
+              SOLD
             </div>
+          ) : (
+            badgeText && (
+              <div className={`absolute top-3 left-3 text-[10px] uppercase tracking-wider font-bold ${badgeTextColor} ${badgeColor} backdrop-blur-md rounded-full px-3 py-1 border border-white/20 font-geist`}>
+                {badgeText}
+              </div>
+            )
           )}
         </div>
         

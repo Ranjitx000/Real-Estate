@@ -136,7 +136,9 @@ const propertySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Helpful indexes for search page
+// Helpful indexes for search & filter performance
+propertySchema.index({ approvalStatus: 1, createdAt: -1 });
+propertySchema.index({ approvalStatus: 1, status: 1, createdAt: -1 });
 propertySchema.index({ price: 1, bedrooms: 1, bathrooms: 1 });
 propertySchema.index({ "location.city": 1, "location.state": 1 });
 propertySchema.index({ propertyType: 1, status: 1 });

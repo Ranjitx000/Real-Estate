@@ -1,7 +1,9 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import compression from "compression";
 import mongoose from "mongoose";
+import Property from "./models/schema.js";
 import propertyRoutes from "./routes/userRoutes.js";
 import authRoutesrouter from "./routes/auth.routes.js";
 import adminRoutes from "./routes/adminRoutes.js";
@@ -28,6 +30,7 @@ app.use(cors({
   credentials: true,
 }));
 
+app.use(compression());
 app.use(express.json());
 
 // ── MongoDB connection ─────────────────────────────────────────────────────────
@@ -54,6 +57,91 @@ app.get("/", (req, res) => {
     env:  process.env.NODE_ENV || "development",
     message: "Real Estate API is running ✔",
   });
+});
+
+// ── SEO: Dynamic XML Sitemap ──────────────────────────────────────────────────
+app.get("/sitemap.xml", async (req, res) => {
+  try {
+    const frontendBaseUrl = (
+      process.env.FRONTEND_URL ||
+      (req.headers.origin || `${req.protocol}://${req.get("host")}`)
+    ).replace(/\/+$/, "");
+
+    // Fetch approved properties for search engine crawling
+    const properties = await Property.find(
+      { approvalStatus: { $ne: "rejected" } },
+      "slug _id updatedAt createdAt"
+    ).lean();
+
+    const staticRoutes = [
+      { url: "/", changefreq: "daily", priority: "1.0" },
+      { url: "/Listing", changefreq: "hourly", priority: "0.9" },
+    ];
+
+    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n`;
+    xml += `        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"\n`;
+    xml += `        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n`;
+
+    const now = new Date().toISOString().split("T")[0];
+
+    // Static high-priority pages
+    for (const route of staticRoutes) {
+      xml += `  <url>\n`;
+      xml += `    <loc>${frontendBaseUrl}${route.url}</loc>\n`;
+      xml += `    <lastmod>${now}</lastmod>\n`;
+      xml += `    <changefreq>${route.changefreq}</changefreq>\n`;
+      xml += `    <priority>${route.priority}</priority>\n`;
+      xml += `  </url>\n`;
+    }
+
+    // Dynamic individual property detail pages
+    for (const prop of properties) {
+      const slugOrId = prop.slug || prop._id;
+      const lastModDate = prop.updatedAt || prop.createdAt || new Date();
+      const lastmod = new Date(lastModDate).toISOString().split("T")[0];
+
+      xml += `  <url>\n`;
+      xml += `    <loc>${frontendBaseUrl}/property/${encodeURIComponent(slugOrId)}</loc>\n`;
+      xml += `    <lastmod>${lastmod}</lastmod>\n`;
+      xml += `    <changefreq>daily</changefreq>\n`;
+      xml += `    <priority>0.8</priority>\n`;
+      xml += `  </url>\n`;
+    }
+
+    xml += `</urlset>`;
+
+    res.header("Content-Type", "application/xml; charset=utf-8");
+    res.header("Cache-Control", "public, max-age=3600"); // Cache 1 hr
+    return res.status(200).send(xml);
+  } catch (error) {
+    console.error("Sitemap generation error:", error);
+    return res.status(500).send("Error generating sitemap");
+  }
+});
+
+// ── SEO: Dynamic robots.txt ───────────────────────────────────────────────────
+app.get("/robots.txt", (req, res) => {
+  const hostUrl = (
+    process.env.FRONTEND_URL ||
+    (req.headers.origin || `${req.protocol}://${req.get("host")}`)
+  ).replace(/\/+$/, "");
+
+  const robots = `# EstateVault Search Engine Crawler Directives
+User-agent: *
+Allow: /
+Allow: /Listing
+Allow: /property/
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /api/
+
+Sitemap: ${hostUrl}/sitemap.xml
+`;
+  res.header("Content-Type", "text/plain; charset=utf-8");
+  return res.status(200).send(robots);
 });
 
 // ── API Routes ────────────────────────────────────────────────────────────────

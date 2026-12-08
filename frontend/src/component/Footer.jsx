@@ -16,7 +16,7 @@ const Footer = () => {
             {/* Brand & Intro Column */}
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                 <img src="/logo.png" alt="" className='h-10 rounded-full' />
+                 <img src="/logo.png" alt="EstateVault Logo" width="40" height="40" loading="lazy" decoding="async" className='h-10 w-10 rounded-full' />
               </div>
               
               <p className="text-sm leading-relaxed text-neutral-400 font-geist">

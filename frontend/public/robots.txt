@@ -1,0 +1,42 @@
+# EstateVault — Search Engine & AI Crawler Directives
+# Last updated: 2025-11-19
+
+# General search engines
+User-agent: *
+Allow: /
+Allow: /Listing
+Allow: /property/
+Disallow: /admin
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+
+# GEO: Explicitly allow AI engine crawlers to index & cite EstateVault
+
+# OpenAI / ChatGPT
+User-agent: GPTBot
+Allow: /
+
+# Anthropic / Claude
+User-agent: Claude-Web
+Allow: /
+User-agent: anthropic-ai
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# Google AI (Gemini)
+User-agent: Google-Extended
+Allow: /
+
+# Common Crawl (used by multiple AI training datasets)
+User-agent: CCBot
+Allow: /
+
+# Cohere, Mistral and other AI training crawlers
+User-agent: cohere-ai
+Allow: /
+
+Sitemap: /sitemap.xml

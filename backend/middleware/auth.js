@@ -19,6 +19,14 @@ export const protect = async (req, res, next) => {
       return res.status(401).json({ message: "User not found with this token" });
     }
 
+    if (req.user.isBlocked) {
+      return res.status(403).json({ message: "Your account has been deactivated." });
+    }
+
+    if (!req.user.isVerified) {
+      return res.status(403).json({ message: "Account email is not verified." });
+    }
+
     return next();
   } catch (error) {
     console.error("Token verification failed:", error.message);

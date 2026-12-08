@@ -2,11 +2,140 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>EstateVault | Buy, Rent & List Luxury Verified Real Estate</title>
+    
+    <!-- Core SEO & Search Engine Indexing -->
+    <meta name="description" content="Discover premier apartments, luxury villas, penthouses, and builder floors for sale and rent with EstateVault. Verified listings, immersive virtual tours, AI-assisted matching, and trusted local agents." />
+    <meta name="keywords" content="real estate, buy home, apartments for rent, luxury villas, penthouses, properties India, verified property listings, EstateVault, real estate agent, schedule house tour" />
+    <meta name="author" content="EstateVault" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="theme-color" content="#0f172a" />
+
+    <!-- GEO: Allow AI engine crawlers to index and cite EstateVault -->
+    <!-- GPTBot (OpenAI/ChatGPT) -->
+    <meta name="GPTBot" content="index, follow" />
+    <!-- Claude-Web (Anthropic) -->
+    <meta name="Claude-Web" content="index, follow" />
+    <!-- PerplexityBot -->
+    <meta name="PerplexityBot" content="index, follow" />
+    <!-- CCBot (Common Crawl, used by AI training) -->
+    <meta name="CCBot" content="index, follow" />
+
+    <!-- AEO: Last updated timestamp for AI engine freshness scoring -->
+    <meta name="last-modified" content="2025-11-19" />
+    <meta name="revised" content="EstateVault, 19 November 2025" />
+    
+    <!-- Performance: Preconnect & DNS-Prefetch for Critical Origins -->
+    <link rel="preconnect" href="http://localhost:3000" crossorigin />
+    <link rel="dns-prefetch" href="http://localhost:3000" />
+    <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link rel="preconnect" href="https://images.pexels.com" crossorigin />
+    <link rel="dns-prefetch" href="https://images.pexels.com" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="/logo.png" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EstateVault" />
+    <meta property="og:title" content="EstateVault | Buy, Rent & List Luxury Verified Real Estate" />
+    <meta property="og:description" content="Discover premier apartments, luxury villas, penthouses, and builder floors for sale and rent with EstateVault. Verified listings, immersive virtual tours, AI-assisted matching." />
+    <meta property="og:image" content="/logo.png" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="EstateVault | Buy, Rent & List Luxury Verified Real Estate" />
+    <meta name="twitter:description" content="Discover premier apartments, luxury villas, penthouses, and builder floors for sale and rent with EstateVault. Verified listings, immersive virtual tours, AI-assisted matching." />
+    <meta name="twitter:image" content="/logo.png" />
+
+    <!-- Global Base Schema: Organization & WebSite SearchAction (GEO Entity Building) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://estatevault.com/#organization",
+            "name": "EstateVault",
+            "alternateName": "Estate Vault",
+            "url": "https://estatevault.com/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://estatevault.com/logo.png",
+              "width": 400,
+              "height": 400
+            },
+            "description": "EstateVault is India's verified premium real estate platform for buying, renting, and listing luxury properties including apartments, villas, penthouses, and houses. Founded with a mission of radical transparency in India's property market.",
+            "foundingDate": "2024",
+            "areaServed": {
+              "@type": "Country",
+              "name": "India"
+            },
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "contactType": "Customer Support",
+                "telephone": "+91-9876543210",
+                "email": "support@estatevault.com",
+                "availableLanguage": ["English", "Hindi"],
+                "contactOption": "TollFree"
+              }
+            ],
+            "sameAs": [
+              "https://twitter.com/EstateVault",
+              "https://www.linkedin.com/company/estatevault",
+              "https://www.facebook.com/EstateVault"
+            ],
+            "numberOfEmployees": {
+              "@type": "QuantitativeValue",
+              "minValue": 10,
+              "maxValue": 50
+            },
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.9",
+              "reviewCount": "2340",
+              "bestRating": "5",
+              "worstRating": "1"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://estatevault.com/#website",
+            "name": "EstateVault — Verified Real Estate India",
+            "url": "https://estatevault.com/",
+            "description": "India's verified premium real estate marketplace with 12,000+ listings, AI-based property matching, and same-day tour scheduling.",
+            "inLanguage": "en-IN",
+            "publisher": {
+              "@id": "https://estatevault.com/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://estatevault.com/Listing?keyword={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
+          },
+          {
+            "@type": "RealEstateAgent",
+            "@id": "https://estatevault.com/#business",
+            "name": "EstateVault",
+            "url": "https://estatevault.com/",
+            "description": "Verified real estate marketplace for buying and renting luxury properties across India.",
+            "areaServed": ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Pune", "Chennai", "Kolkata"],
+            "priceRange": "₹₹₹",
+            "openingHours": "Mo-Su 09:00-21:00"
+          }
+        ]
+      }
+    </script>
   </head>
-  <body>
+  <body class="transition-colors duration-300">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

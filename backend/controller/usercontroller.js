@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Property from "../models/schema.js";
 import Inquiry from "../models/Inquiry.js";
 import Visit from "../models/Visit.js";
@@ -7,17 +8,65 @@ import streamifier from "streamifier";
 import redisClient from "../config/redis.js";
 import { buildPropertyFilter } from "../utils/propertyFilter.js";
 import qs from "qs";
-// Generate a unique slug based on the title
-async function generateUniqueSlug(title) {
-  const base = slugify(title || "property", { lower: true, strict: true }); ///mainly use for SEO purpose and also url
+// Generate an SEO-optimized keyword-rich unique slug
+// Example: "3bhk-luxury-apartment-bandra-mumbai" or "villa-sunset-paradise-goa"
+export async function generateUniqueSlug(title, details = {}, existingId = null) {
+  const parts = [];
+
+  // 1. Property Type (villa, apartment, house, penthouse, etc.)
+  if (details.propertyType) {
+    parts.push(details.propertyType);
+  }
+
+  // 2. Bedrooms / Configuration (e.g. 3bhk)
+  if (details.bedrooms && Number(details.bedrooms) > 0) {
+    parts.push(`${details.bedrooms}bhk`);
+  }
+
+  // 3. Core Title / Name
+  if (title) {
+    parts.push(title);
+  }
+
+  // 4. Locality / City
+  if (details.city) {
+    parts.push(details.city);
+  }
+
+  const rawBase = parts.length > 0 ? parts.join(" ") : (title || "luxury-property");
+
+  // Clean, lowercase, strict alphanumeric slug
+  let base = slugify(rawBase, {
+    lower: true,
+    strict: true,
+    trim: true,
+    remove: /[*+~.()'"!:@\/\\#?%&=]/g,
+  });
+
+  if (!base || base.length < 3) {
+    base = `property-${Date.now().toString(36)}`;
+  }
+
+  // Keep slug clean and bounded for SEO best practices (<80 chars)
+  if (base.length > 80) {
+    base = base.substring(0, 80).replace(/-+$/, "");
+  }
+
   let slug = base;
   let i = 0;
 
-  while (await Property.exists({ slug })) {
-    // check that any same sulg same slug are present then change make unique slug
+  // Ensure uniqueness in DB (excluding current property if updating)
+  while (true) {
+    const query = { slug };
+    if (existingId) {
+      query._id = { $ne: existingId };
+    }
+    const exists = await Property.exists(query);
+    if (!exists) break;
+
     i += 1;
-    slug = `${base}-${Date.now().toString(36).slice(-4)}${i}`; // add new slug
-    if (i > 5) break;
+    slug = `${base}-${Date.now().toString(36).slice(-4)}${i}`;
+    if (i > 10) break;
   }
 
   return slug;
@@ -92,9 +141,14 @@ export const Addproperty = async (req, res) => {
           addproperty[k] = Number(addproperty[k]);
       });
 
-    // If slug not provided, generate one
+    // If slug not provided, generate rich SEO slug
     if (!addproperty.slug) {
-      addproperty.slug = await generateUniqueSlug(addproperty.title);
+      const city = addproperty.location?.city || addproperty.locationCity || '';
+      addproperty.slug = await generateUniqueSlug(addproperty.title, {
+        propertyType: addproperty.propertyType,
+        bedrooms: addproperty.bedrooms,
+        city: city,
+      });
     }
 
     // Handle images from multer (req.files)
@@ -184,17 +238,29 @@ export const listallproperty = async (req, res) => {
   }
 };
 
-// GET single property & increment view counter
+// GET single property & increment view counter (supports both ObjectId and SEO slug)
 export const getsingleproperty = async (req, res) => {
   try {
     const id = req.params.id;
 
+    // Check if id is a 24-char ObjectId; if not, treat as SEO slug
+    const query = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { slug: id };
+
     // Atomically increment the view counter in MongoDB & populate agent
-    const single = await Property.findByIdAndUpdate(
-      id,
+    let single = await Property.findOneAndUpdate(
+      query,
       { $inc: { viewsCount: 1 } },
       { new: true }
     ).populate("agent", "name email phone");
+
+    // Fallback: If ObjectId didn't match a document, check if slug matches the id string
+    if (!single && mongoose.Types.ObjectId.isValid(id)) {
+      single = await Property.findOneAndUpdate(
+        { slug: id },
+        { $inc: { viewsCount: 1 } },
+        { new: true }
+      ).populate("agent", "name email phone");
+    }
 
     if (!single) {
       return res.status(404).json({ msg: "Property not found" });
@@ -215,13 +281,19 @@ export const createInquiry = async (req, res) => {
       return res.status(400).json({ success: false, message: "Property ID and message are required" });
     }
 
-    const property = await Property.findById(propertyId);
+    let property = null;
+    if (mongoose.Types.ObjectId.isValid(propertyId)) {
+      property = await Property.findById(propertyId);
+    }
+    if (!property) {
+      property = await Property.findOne({ slug: propertyId });
+    }
     if (!property) {
       return res.status(404).json({ success: false, message: "Property not found" });
     }
 
     const inquiryData = {
-      property: propertyId,
+      property: property._id,
       message,
       customerName: name || req.user?.name || "Guest Buyer",
       customerEmail: email || req.user?.email || "",
@@ -257,13 +329,19 @@ export const createVisit = async (req, res) => {
       return res.status(400).json({ success: false, message: "Property ID and visit date are required" });
     }
 
-    const property = await Property.findById(propertyId);
+    let property = null;
+    if (mongoose.Types.ObjectId.isValid(propertyId)) {
+      property = await Property.findById(propertyId);
+    }
+    if (!property) {
+      property = await Property.findOne({ slug: propertyId });
+    }
     if (!property) {
       return res.status(404).json({ success: false, message: "Property not found" });
     }
 
     const visitData = {
-      property: propertyId,
+      property: property._id,
       visitDate: new Date(visitDate),
       notes: notes || "",
       customerName: name || req.user?.name || "Guest Buyer",
@@ -291,18 +369,28 @@ export const createVisit = async (req, res) => {
   }
 };
 
-// TOGGLE Favorite (increment/decrement favoritesCount)
+// TOGGLE Favorite (increment/decrement favoritesCount - supports ObjectId and slug)
 export const toggleFavorite = async (req, res) => {
   try {
     const id = req.params.id;
     const { isFavorite } = req.body; // true = add favorite, false = remove
 
     const increment = isFavorite ? 1 : -1;
-    const updated = await Property.findByIdAndUpdate(
-      id,
+    const query = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { slug: id };
+
+    let updated = await Property.findOneAndUpdate(
+      query,
       { $inc: { favoritesCount: increment } },
       { new: true }
     );
+
+    if (!updated && mongoose.Types.ObjectId.isValid(id)) {
+      updated = await Property.findOneAndUpdate(
+        { slug: id },
+        { $inc: { favoritesCount: increment } },
+        { new: true }
+      );
+    }
 
     if (!updated) {
       return res.status(404).json({ success: false, message: "Property not found" });
@@ -333,13 +421,24 @@ export const updateproperty = async (req, res) => {
         existing.agent?.toString() === req.user._id.toString() || 
         existing.owner?.toString() === req.user._id.toString();
 
-        if (req.user.role !== "admin" && !isCreator) {
-        return res.status(403).json({ 
-            msg: "Access denied. You can only update your own properties." 
-        });
+    if (req.user.role !== "admin" && !isCreator) {
+      return res.status(403).json({ 
+        msg: "Access denied. You can only update your own properties." 
+      });
     }
 
-    const updated = await Property.findByIdAndUpdate(id, req.body, {
+    // Auto-update or generate SEO slug if missing or title updated
+    const updateData = { ...req.body };
+    const city = updateData.location?.city || updateData.locationCity || existing.location?.city || '';
+    const title = updateData.title || existing.title;
+    const propertyType = updateData.propertyType || existing.propertyType;
+    const bedrooms = updateData.bedrooms ?? existing.bedrooms;
+
+    if (!existing.slug || (updateData.title && updateData.title !== existing.title && !updateData.slug)) {
+      updateData.slug = await generateUniqueSlug(title, { propertyType, bedrooms, city }, existing._id);
+    }
+
+    const updated = await Property.findByIdAndUpdate(id, updateData, {
       new: true,
     });
 
@@ -441,9 +540,14 @@ export const getFilteredproperty = async (req, res) => {
       });
     }
 
-    // 6) Query MongoDB (use lean for performance)
+    // 6) Query MongoDB (use lean & select for fast payload & query performance)
     const [properties, total] = await Promise.all([
-      Property.find(filter).sort(sortBy).skip(skip).limit(limit).lean(),
+      Property.find(filter)
+        .select("title slug price currency location locationCity locationState propertyType status approvalStatus bedrooms bathrooms areaSqft images badge isFeatured createdAt")
+        .sort(sortBy)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
       Property.countDocuments(filter),
     ]);
 
@@ -469,6 +573,125 @@ export const getFilteredproperty = async (req, res) => {
     });
   } catch (error) {
     console.error("getFilteredproperty error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ── GET Agent Dashboard (Summary, My Properties, My Inquiries, My Visits) ───
+export const getAgentDashboard = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    // Agent/Owner can see their own properties; Admin can see all
+    const propertyQuery = req.user.role === "admin" 
+      ? {} 
+      : { $or: [{ agent: userId }, { owner: userId }] };
+
+    const inquiryQuery = req.user.role === "admin"
+      ? {}
+      : { assignedAgent: userId };
+
+    const visitQuery = req.user.role === "admin"
+      ? {}
+      : { agent: userId };
+
+    const [properties, inquiries, visits] = await Promise.all([
+      Property.find(propertyQuery).sort({ createdAt: -1 }),
+      Inquiry.find(inquiryQuery).populate("property", "title price location images slug status").sort({ createdAt: -1 }),
+      Visit.find(visitQuery).populate("property", "title price location images slug status").sort({ visitDate: -1 }),
+    ]);
+
+    const stats = {
+      totalProperties: properties.length,
+      activeApproved: properties.filter((p) => p.approvalStatus === "approved").length,
+      pendingApproval: properties.filter((p) => p.approvalStatus === "pending").length,
+      soldOrRented: properties.filter((p) => p.status === "sold" || p.status === "off_market").length,
+      totalInquiries: inquiries.length,
+      newInquiries: inquiries.filter((i) => i.status === "New").length,
+      totalVisits: visits.length,
+      pendingVisits: visits.filter((v) => v.status === "Pending").length,
+    };
+
+    res.status(200).json({
+      success: true,
+      stats,
+      properties,
+      inquiries,
+      visits,
+    });
+  } catch (error) {
+    console.error("getAgentDashboard error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ── UPDATE Agent Inquiry Status ──────────────────────────────────────────────
+export const updateAgentInquiryStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const validStatuses = ["New", "Contacted", "Interested", "Site Visit Scheduled", "Closed"];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid inquiry status" });
+    }
+
+    const inquiry = await Inquiry.findById(id);
+    if (!inquiry) {
+      return res.status(404).json({ success: false, message: "Inquiry not found" });
+    }
+
+    // Ensure only assigned agent or admin can update
+    const isAssigned = inquiry.assignedAgent?.toString() === req.user._id.toString();
+    if (req.user.role !== "admin" && !isAssigned) {
+      return res.status(403).json({ success: false, message: "Access denied. Not your inquiry." });
+    }
+
+    inquiry.status = status;
+    await inquiry.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Inquiry status updated",
+      data: inquiry,
+    });
+  } catch (error) {
+    console.error("updateAgentInquiryStatus error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ── UPDATE Agent Visit Status ────────────────────────────────────────────────
+export const updateAgentVisitStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const validStatuses = ["Pending", "Approved", "Cancelled", "Rescheduled", "Completed"];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: "Invalid visit status" });
+    }
+
+    const visit = await Visit.findById(id);
+    if (!visit) {
+      return res.status(404).json({ success: false, message: "Visit not found" });
+    }
+
+    const isAssigned = visit.agent?.toString() === req.user._id.toString();
+    if (req.user.role !== "admin" && !isAssigned) {
+      return res.status(403).json({ success: false, message: "Access denied. Not your scheduled visit." });
+    }
+
+    visit.status = status;
+    await visit.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Visit status updated",
+      data: visit,
+    });
+  } catch (error) {
+    console.error("updateAgentVisitStatus error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

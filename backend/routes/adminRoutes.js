@@ -13,7 +13,8 @@ import {
   updateInquiry,
   getAllVisits,
   updateVisit,
-  bulkImportProperties
+  bulkImportProperties,
+  backfillSlugs
 } from "../controller/adminController.js";
 
 const router = express.Router();
@@ -30,6 +31,7 @@ router.patch("/properties/:id/status", updatePropertyStatus);
 router.patch("/properties/:id", updatePropertyGeneral);
 router.delete("/properties/:id", deleteProperty);
 router.post("/properties/bulk", bulkImportProperties);
+router.post("/properties/backfill-slugs", backfillSlugs);
 
 router.get("/inquiries", getAllInquiries);
 router.patch("/inquiries/:id", updateInquiry);

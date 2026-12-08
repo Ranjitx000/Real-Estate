@@ -133,9 +133,9 @@ export const PublishSuccessModal = ({
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          const propId = property?._id || property?.id;
-          if (propId) {
-            navigate(`/property/${propId}`);
+          const slugOrId = property?.slug || property?._id || property?.id;
+          if (slugOrId) {
+            navigate(`/property/${slugOrId}`);
           } else {
             navigate('/Listing');
           }
@@ -172,9 +172,11 @@ export const PublishSuccessModal = ({
         }`
       : 'India';
 
+  const slugOrId = property?.slug || property?._id || property?.id;
+
   const handleCopyLink = () => {
-    if (!propId) return;
-    const url = `${window.location.origin}/property/${propId}`;
+    if (!slugOrId) return;
+    const url = `${window.location.origin}/property/${slugOrId}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
     setAutoRedirectPaused(true);
@@ -182,8 +184,8 @@ export const PublishSuccessModal = ({
   };
 
   const handleViewListing = () => {
-    if (propId) {
-      navigate(`/property/${propId}`);
+    if (slugOrId) {
+      navigate(`/property/${slugOrId}`);
     } else {
       navigate('/Listing');
     }

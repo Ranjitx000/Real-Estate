@@ -32,7 +32,11 @@ export const AuthProvider = ({ children }) => {
     });
 
     const data = await response.json();
-    if (!response.ok) throw new Error(data.message || 'Login failed');
+    if (!response.ok) {
+      const error = new Error(data.message || 'Login failed');
+      error.data = data;
+      throw error;
+    }
 
     setToken(data.token);
     if (data.user) setUser(data.user);
@@ -53,11 +57,48 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const forgotPassword = async (phone) => {
+  const verifyOtp = async (email, otp) => {
+    const response = await fetch(API.auth.verifyOtp, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.toLowerCase().trim(), otp: String(otp).trim() }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Verification failed');
+
+    if (data.token) {
+      setToken(data.token);
+      if (data.user) setUser(data.user);
+    }
+
+    return data;
+  };
+
+  const resendVerificationOtp = async (email) => {
+    const response = await fetch(API.auth.resendVerificationOtp, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.toLowerCase().trim() }),
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Failed to resend OTP');
+
+    return data;
+  };
+
+  const forgotPassword = async (emailOrPhone) => {
+    const payload = typeof emailOrPhone === 'object'
+      ? emailOrPhone
+      : String(emailOrPhone).includes('@')
+        ? { email: emailOrPhone }
+        : { phone: emailOrPhone };
+
     const response = await fetch(API.auth.forgotPassword, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
@@ -66,11 +107,17 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  const resetPassword = async (phone, otp, newPassword) => {
+  const resetPassword = async (emailOrPhone, otp, newPassword) => {
+    const payload = typeof emailOrPhone === 'object'
+      ? { ...emailOrPhone, otp, newPassword }
+      : String(emailOrPhone).includes('@')
+        ? { email: emailOrPhone, otp, newPassword }
+        : { phone: emailOrPhone, otp, newPassword };
+
     const response = await fetch(API.auth.resetPassword, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, otp, newPassword }),
+      body: JSON.stringify(payload),
     });
     
     const data = await response.json();
@@ -86,7 +133,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, register, forgotPassword, resetPassword, loading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, register, verifyOtp, resendVerificationOtp, forgotPassword, resetPassword, loading }}>
       {!loading && children}
     </AuthContext.Provider>
   );
