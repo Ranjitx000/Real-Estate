@@ -25,6 +25,14 @@ const BulkImport = ({ token, onImportComplete, showToast }) => {
 
   const processFile = (selectedFile) => {
     if (!selectedFile) return;
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      if (showToast) {
+        showToast({ type: 'error', title: 'File Too Large', message: 'Maximum spreadsheet size is 5MB.' });
+      } else {
+        alert('Maximum spreadsheet size is 5MB.');
+      }
+      return;
+    }
     setFile(selectedFile);
     const reader = new FileReader();
     reader.onload = (evt) => {
@@ -44,7 +52,16 @@ const BulkImport = ({ token, onImportComplete, showToast }) => {
           return;
         }
 
-        // Validate rows
+        if (rawData.length > 100) {
+          if (showToast) {
+            showToast({ type: 'error', title: 'Too Many Rows', message: 'Maximum 100 rows per import.' });
+          } else {
+            alert('Maximum 100 rows per import.');
+          }
+          return;
+        }
+
+        // Validate and whitelist expected columns only
         const validatedData = rawData.map((row, index) => {
           const errors = [];
           if (!row.title) errors.push('Missing title');
@@ -58,7 +75,24 @@ const BulkImport = ({ token, onImportComplete, showToast }) => {
           if (row.phone && !/^[0-9\-\+\s\(\)]{10,15}$/.test(row.phone)) errors.push('Invalid phone format');
 
           return {
-            ...row,
+            title: row.title,
+            description: row.description,
+            status: row.status,
+            propertyType: row.propertyType,
+            price: row.price,
+            bedrooms: row.bedrooms,
+            bathrooms: row.bathrooms,
+            areaSqft: row.areaSqft,
+            street: row.street,
+            city: row.city,
+            state: row.state,
+            zip: row.zip,
+            country: row.country,
+            lng: row.lng,
+            lat: row.lat,
+            imageUrls: row.imageUrls,
+            email: row.email,
+            phone: row.phone,
             _rowNum: index + 2, // header is row 1
             _errors: errors,
           };

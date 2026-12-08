@@ -77,7 +77,7 @@ function uploadBufferToCloudinary(buffer, folder = "property", maxRetries = 2) {
   return new Promise((resolve, reject) => {
     const attempt = (retriesLeft) => {
       const uploadStream = cloudinary.uploader.upload_stream(
-        { folder, resource_type: "auto", timeout: 60000 },
+        { folder, resource_type: "image", timeout: 60000 },
         (error, result) => {
           if (error) {
             if (retriesLeft > 0 && (error.http_code === 502 || error.http_code === 499 || error.name === "UnexpectedResponse")) {
@@ -98,28 +98,71 @@ function uploadBufferToCloudinary(buffer, folder = "property", maxRetries = 2) {
 // CREATE property
 export const Addproperty = async (req, res) => {
   try {
-    const addproperty = req.body; // when user send data addproperty can get data
-
-     addproperty.agent = req.user._id;
-
-     if(req.user.role === 'owner') {
-        addproperty.owner = req.user._id;
+    // Whitelist allowed creation fields to prevent mass assignment of
+    // approvalStatus, viewsCount, favoritesCount, agent, or owner
+    const body = req.body || {};
+    const addproperty = {};
+    const creatableFields = [
+      "title",
+      "description",
+      "status",
+      "propertyType",
+      "price",
+      "currency",
+      "rentFrequency",
+      "hoaFees",
+      "taxesAnnual",
+      "isNegotiable",
+      "bedrooms",
+      "bathrooms",
+      "areaSqft",
+      "lotSize",
+      "parking",
+      "yearBuilt",
+      "floors",
+      "ownershipType",
+      "location",
+      "videoUrl",
+      "virtualTourUrl",
+      "amenities",
+      "tags",
+      "neighborhood",
+      "slug",
+    ];
+    for (const field of creatableFields) {
+      if (body[field] !== undefined) {
+        addproperty[field] = body[field];
+      }
     }
+
+    addproperty.agent = req.user._id;
+    if (req.user.role === "owner") {
+      addproperty.owner = req.user._id;
+    }
+
+    // Only admins can pre-approve or feature a listing at creation
+    addproperty.approvalStatus =
+      req.user.role === "admin" && ["pending", "approved", "rejected"].includes(body.approvalStatus)
+        ? body.approvalStatus
+        : "pending";
+    addproperty.isFeatured =
+      req.user.role === "admin"
+        ? body.isFeatured === "true" || body.isFeatured === true
+        : false;
+    addproperty.viewsCount = 0;
+    addproperty.favoritesCount = 0;
 
     // ── Reconstruct nested location from flat FormData fields ─────────────
     // Multer does NOT auto-parse bracket notation (location[city] stays as
     // literal key).  Frontend sends flat keys: locationCity, locationStreet…
-    if (addproperty.locationCity || addproperty.locationStreet || addproperty.locationState) {
+    if (body.locationCity || body.locationStreet || body.locationState) {
       addproperty.location = {
-        street:  addproperty.locationStreet  || '',
-        city:    addproperty.locationCity    || '',
-        state:   addproperty.locationState   || '',
-        zip:     addproperty.locationZip     || '',
-        country: addproperty.locationCountry || 'India',
+        street:  body.locationStreet  || '',
+        city:    body.locationCity    || '',
+        state:   body.locationState   || '',
+        zip:     body.locationZip     || '',
+        country: body.locationCountry || 'India',
       };
-      // Remove the flat keys so Mongoose doesn't see them
-      ['locationStreet','locationCity','locationState','locationZip','locationCountry']
-        .forEach(k => delete addproperty[k]);
     }
 
     // ── Parse amenities — frontend sends a JSON string ────────────────────
@@ -131,10 +174,6 @@ export const Addproperty = async (req, res) => {
       }
     }
 
-    // ── Cast FormData string values to correct JS types ───────────────────
-    if (addproperty.isFeatured !== undefined)
-      addproperty.isFeatured = addproperty.isFeatured === 'true';
-
     ['price','bedrooms','bathrooms','areaSqft','lotSize','yearBuilt','floors']
       .forEach(k => {
         if (addproperty[k] !== undefined && addproperty[k] !== '')
@@ -143,7 +182,7 @@ export const Addproperty = async (req, res) => {
 
     // If slug not provided, generate rich SEO slug
     if (!addproperty.slug) {
-      const city = addproperty.location?.city || addproperty.locationCity || '';
+      const city = addproperty.location?.city || body.locationCity || '';
       addproperty.slug = await generateUniqueSlug(addproperty.title, {
         propertyType: addproperty.propertyType,
         bedrooms: addproperty.bedrooms,
@@ -220,7 +259,7 @@ export const listallproperty = async (req, res) => {
       });
     }
 
-    const list = await Property.find();
+    const list = await Property.find({ approvalStatus: "approved" });
     if (!list || list.length === 0) {
       return res.status(404).json({ msg: "No property found" });
     }
@@ -266,6 +305,16 @@ export const getsingleproperty = async (req, res) => {
       return res.status(404).json({ msg: "Property not found" });
     }
 
+    // Restrict unapproved/rejected listings to admin or the listing's agent/owner
+    const isAdmin = req.user?.role === "admin";
+    const isCreator =
+      req.user?._id &&
+      (single.agent?._id?.toString() === req.user._id.toString() ||
+        single.owner?.toString() === req.user._id.toString());
+    if (single.approvalStatus !== "approved" && !isAdmin && !isCreator) {
+      return res.status(404).json({ msg: "Property not found" });
+    }
+
     res.status(200).json({ source: "db", data: single });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -288,16 +337,25 @@ export const createInquiry = async (req, res) => {
     if (!property) {
       property = await Property.findOne({ slug: propertyId });
     }
-    if (!property) {
+    if (!property || property.approvalStatus !== "approved") {
       return res.status(404).json({ success: false, message: "Property not found" });
+    }
+
+    const cleanEmail = typeof email === "string" ? email.trim() : "";
+    const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+    if (cleanEmail && !/^[^\s@?#&]+@[^\s@?#&]+\.[^\s@?#&]+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: "Invalid email format" });
+    }
+    if (cleanPhone && !/^[0-9+\-\s()]{7,20}$/.test(cleanPhone)) {
+      return res.status(400).json({ success: false, message: "Invalid phone number format" });
     }
 
     const inquiryData = {
       property: property._id,
       message,
       customerName: name || req.user?.name || "Guest Buyer",
-      customerEmail: email || req.user?.email || "",
-      customerPhone: phone || req.user?.phone || "",
+      customerEmail: cleanEmail || req.user?.email || "",
+      customerPhone: cleanPhone || req.user?.phone || "",
       assignedAgent: property.agent || property.owner,
       status: "New",
     };
@@ -336,8 +394,17 @@ export const createVisit = async (req, res) => {
     if (!property) {
       property = await Property.findOne({ slug: propertyId });
     }
-    if (!property) {
+    if (!property || property.approvalStatus !== "approved") {
       return res.status(404).json({ success: false, message: "Property not found" });
+    }
+
+    const cleanEmail = typeof email === "string" ? email.trim() : "";
+    const cleanPhone = typeof phone === "string" ? phone.trim() : "";
+    if (cleanEmail && !/^[^\s@?#&]+@[^\s@?#&]+\.[^\s@?#&]+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, message: "Invalid email format" });
+    }
+    if (cleanPhone && !/^[0-9+\-\s()]{7,20}$/.test(cleanPhone)) {
+      return res.status(400).json({ success: false, message: "Invalid phone number format" });
     }
 
     const visitData = {
@@ -345,8 +412,8 @@ export const createVisit = async (req, res) => {
       visitDate: new Date(visitDate),
       notes: notes || "",
       customerName: name || req.user?.name || "Guest Buyer",
-      customerEmail: email || req.user?.email || "",
-      customerPhone: phone || req.user?.phone || "",
+      customerEmail: cleanEmail || req.user?.email || "",
+      customerPhone: cleanPhone || req.user?.phone || "",
       agent: property.agent || property.owner,
       status: "Pending",
     };
@@ -427,9 +494,47 @@ export const updateproperty = async (req, res) => {
       });
     }
 
-    // Auto-update or generate SEO slug if missing or title updated
-    const updateData = { ...req.body };
-    const city = updateData.location?.city || updateData.locationCity || existing.location?.city || '';
+    // Whitelist updatable fields to prevent mass assignment of protected fields
+    // (such as approvalStatus, agent, owner, viewsCount, favoritesCount)
+    const allowedFields = [
+      "title",
+      "description",
+      "status",
+      "propertyType",
+      "price",
+      "currency",
+      "rentFrequency",
+      "hoaFees",
+      "taxesAnnual",
+      "isNegotiable",
+      "bedrooms",
+      "bathrooms",
+      "areaSqft",
+      "lotSize",
+      "parking",
+      "yearBuilt",
+      "floors",
+      "ownershipType",
+      "location",
+      "videoUrl",
+      "virtualTourUrl",
+      "amenities",
+      "tags",
+      "neighborhood",
+      "slug",
+    ];
+    if (req.user.role === "admin") {
+      allowedFields.push("approvalStatus", "isFeatured");
+    }
+
+    const updateData = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    const city = updateData.location?.city || req.body.locationCity || existing.location?.city || '';
     const title = updateData.title || existing.title;
     const propertyType = updateData.propertyType || existing.propertyType;
     const bedrooms = updateData.bedrooms ?? existing.bedrooms;
@@ -438,8 +543,9 @@ export const updateproperty = async (req, res) => {
       updateData.slug = await generateUniqueSlug(title, { propertyType, bedrooms, city }, existing._id);
     }
 
-    const updated = await Property.findByIdAndUpdate(id, updateData, {
+    const updated = await Property.findByIdAndUpdate(id, { $set: updateData }, {
       new: true,
+      runValidators: true,
     });
 
     // Invalidate cache
@@ -503,8 +609,9 @@ export const deleteproperty = async (req, res) => {
 //filter Serch property
 export const getFilteredproperty = async (req, res) => {
   try {
-    // 1) Build filter from query (helper must use req.query values, not req)
+    // 1) Build filter from query (enforce approved-only on public search)
     const filter = buildPropertyFilter(req.query);
+    filter.approvalStatus = "approved";
 
     // 2) Pagination & limits (explicit numbers)
     const page = Math.max(Number(req.query.page) || 1, 1);
@@ -520,9 +627,19 @@ export const getFilteredproperty = async (req, res) => {
     };
     const sortBy = sortOption[sort] || { createdAt: -1 };
 
-    // 4) Build a stable cache key using the original query string (safer than JSON.stringify(filter))
-    //    qs.stringify produces a stable string from req.query (install qs)
-    const queryString = qs.stringify(req.query, { sort: (a, b) => a.localeCompare(b) });
+    // 4) Build a stable cache key using only allowlisted query parameters
+    const allowedCacheParams = [
+      "city", "state", "minPrice", "maxPrice", "status", "propertyType",
+      "price", "bedrooms", "amenities", "tags", "parking", "minArea",
+      "maxArea", "search",
+    ];
+    const cacheQuery = {};
+    for (const key of allowedCacheParams) {
+      if (req.query[key] !== undefined && typeof req.query[key] === "string") {
+        cacheQuery[key] = req.query[key];
+      }
+    }
+    const queryString = qs.stringify(cacheQuery, { sort: (a, b) => a.localeCompare(b) });
     const cacheKey = `properties:filter:${queryString}:page=${page}:limit=${limit}:sort=${sort}`;
 
     // 5) Check cache first

@@ -46,10 +46,27 @@ const resetPasswordLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-authRoutesrouter.post("/register", register);
+// Rate limiting for login & registration to prevent brute-force and spam
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  message: { message: "Too many login attempts from this IP. Please try again after 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10,
+  message: { message: "Too many registration attempts from this IP. Please try again after 15 minutes." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+authRoutesrouter.post("/register", registerLimiter, register);
 authRoutesrouter.post("/verify-otp", verifyOtpLimiter, verifyOtp);
 authRoutesrouter.post("/resend-verification-otp", resendOtpLimiter, resendVerificationOtp);
-authRoutesrouter.post("/login", Login);
+authRoutesrouter.post("/login", loginLimiter, Login);
 authRoutesrouter.post("/forgot-password", forgotPasswordLimiter, forgotPassword);
 authRoutesrouter.post("/reset-password", resetPasswordLimiter, resetPassword);
 

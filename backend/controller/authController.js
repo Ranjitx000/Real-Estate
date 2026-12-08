@@ -56,7 +56,20 @@ export const register = async (req, res) => {
     const otp = crypto.randomInt(100000, 1000000).toString();
     const otpExpiry = Date.now() + 10 * 60 * 1000; // 10 minutes
 
-    let user = existingUserByEmail || existingUserByPhone;
+    let user = null;
+    if (existingUserByEmail && existingUserByPhone) {
+      if (existingUserByEmail._id.toString() !== existingUserByPhone._id.toString()) {
+        return res.status(400).json({ message: "Email or phone is already associated with another pending registration." });
+      }
+      user = existingUserByEmail;
+    } else if (existingUserByEmail) {
+      if (existingUserByEmail.phone !== normalizedPhone) {
+        return res.status(400).json({ message: "An unverified registration already exists for this email. Please verify or resend OTP." });
+      }
+      user = existingUserByEmail;
+    } else if (existingUserByPhone) {
+      return res.status(400).json({ message: "This phone number is already associated with a pending registration." });
+    }
 
     if (user) {
       // Prior unverified registration: update details & refresh OTP
@@ -128,6 +141,10 @@ export const verifyOtp = async (req, res) => {
 
     if (!user) {
       return res.status(404).json({ message: "No account found with this email" });
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json({ message: "Your account is deactivated. Please contact support." });
     }
 
     if (user.isVerified) {
@@ -331,6 +348,10 @@ export const forgotPassword = async (req, res) => {
       return res.status(404).json({ message: "No account found with this email" });
     }
 
+    if (user.isBlocked) {
+      return res.status(403).json({ message: "Your account is deactivated. Please contact support." });
+    }
+
     // Generate cryptographically secure 6-digit OTP
     const otp = crypto.randomInt(100000, 1000000).toString();
 
@@ -362,10 +383,12 @@ export const forgotPassword = async (req, res) => {
         await sendOtpSMS(user.phone, otp);
       } catch (smsError) {
         console.error("Failed to send reset SMS:", smsError.message);
+        return res.status(500).json({ message: "Failed to send reset OTP SMS. Please try again." });
       }
     }
 
-    const destination = targetEmail || user.phone;
+    // Avoid disclosing user.email when lookup was performed via phone
+    const destination = email ? targetEmail : "your registered contact";
 
     res.status(200).json({ 
       success: true,
@@ -401,6 +424,10 @@ export const resetPassword = async (req, res) => {
 
     if (!user) {
       return res.status(400).json({ message: "Invalid or expired OTP. Please try again." });
+    }
+
+    if (user.isBlocked) {
+      return res.status(403).json({ message: "Your account is deactivated. Please contact support." });
     }
 
     user.password = newPassword;

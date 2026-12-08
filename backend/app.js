@@ -1,6 +1,7 @@
 import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
+import helmet from "helmet";
 import compression from "compression";
 import mongoose from "mongoose";
 import Property from "./models/schema.js";
@@ -12,6 +13,12 @@ import adminRoutes from "./routes/adminRoutes.js";
 dotenv.config();
 
 const app = express();
+
+// Trust first proxy (Render / Vercel / Nginx) so rate limiters use real client IP
+app.set("trust proxy", 1);
+
+// Security headers
+app.use(helmet());
 
 // ── CORS — restrict to allowed origins from .env ──────────────────────────────
 // Dev:  ALLOWED_ORIGINS=http://localhost:5173
@@ -59,17 +66,33 @@ app.get("/", (req, res) => {
   });
 });
 
+const resolveFrontendBaseUrl = (req) => {
+  if (process.env.FRONTEND_URL) {
+    return process.env.FRONTEND_URL.replace(/\/+$/, "");
+  }
+  const reqOrigin = req.headers.origin;
+  if (reqOrigin && allowedOrigins.includes(reqOrigin)) {
+    return reqOrigin.replace(/\/+$/, "");
+  }
+  return (allowedOrigins[0] || "http://localhost:5173").replace(/\/+$/, "");
+};
+
+const escapeXml = (str = "") =>
+  String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+
 // ── SEO: Dynamic XML Sitemap ──────────────────────────────────────────────────
 app.get("/sitemap.xml", async (req, res) => {
   try {
-    const frontendBaseUrl = (
-      process.env.FRONTEND_URL ||
-      (req.headers.origin || `${req.protocol}://${req.get("host")}`)
-    ).replace(/\/+$/, "");
+    const frontendBaseUrl = escapeXml(resolveFrontendBaseUrl(req));
 
     // Fetch approved properties for search engine crawling
     const properties = await Property.find(
-      { approvalStatus: { $ne: "rejected" } },
+      { approvalStatus: "approved" },
       "slug _id updatedAt createdAt"
     ).lean();
 
@@ -122,10 +145,7 @@ app.get("/sitemap.xml", async (req, res) => {
 
 // ── SEO: Dynamic robots.txt ───────────────────────────────────────────────────
 app.get("/robots.txt", (req, res) => {
-  const hostUrl = (
-    process.env.FRONTEND_URL ||
-    (req.headers.origin || `${req.protocol}://${req.get("host")}`)
-  ).replace(/\/+$/, "");
+  const hostUrl = resolveFrontendBaseUrl(req);
 
   const robots = `# EstateVault Search Engine Crawler Directives
 User-agent: *

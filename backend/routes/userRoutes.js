@@ -1,4 +1,5 @@
 import express from "express";
+import rateLimit from "express-rate-limit";
 import {
   Addproperty,
   deleteproperty,
@@ -18,6 +19,14 @@ import { authorize, protect, optionalAuth } from "../middleware/auth.js";
 
 const propertyRoutes = express.Router();
 
+const leadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { success: false, message: "Too many requests from this IP. Please try again later." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Property CRUD
 propertyRoutes.post(
   "/create-property",
@@ -27,7 +36,7 @@ propertyRoutes.post(
   Addproperty
 );
 propertyRoutes.get("/listall-properties", listallproperty);
-propertyRoutes.get("/getuserbyid/:id", getsingleproperty);
+propertyRoutes.get("/getuserbyid/:id", optionalAuth, getsingleproperty);
 propertyRoutes.delete(
   "/delete-property/:id",
   protect,
@@ -43,9 +52,9 @@ propertyRoutes.put(
 propertyRoutes.get("/filter-property", getFilteredproperty);
 
 // Lead capture & Engagement (Inquiries, Visits, Favorites)
-propertyRoutes.post("/inquiry", optionalAuth, createInquiry);
-propertyRoutes.post("/visit", optionalAuth, createVisit);
-propertyRoutes.post("/property/:id/favorite", optionalAuth, toggleFavorite);
+propertyRoutes.post("/inquiry", leadLimiter, optionalAuth, createInquiry);
+propertyRoutes.post("/visit", leadLimiter, optionalAuth, createVisit);
+propertyRoutes.post("/property/:id/favorite", leadLimiter, optionalAuth, toggleFavorite);
 
 // Agent Dashboard & Lead Management
 propertyRoutes.get(

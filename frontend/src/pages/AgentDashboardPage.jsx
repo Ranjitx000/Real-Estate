@@ -20,6 +20,9 @@ import {
   Check
 } from 'lucide-react';
 
+const sanitizeTel = (phone = '') => String(phone).replace(/[^0-9+\-\s()]/g, '');
+const sanitizeMailto = (email = '') => String(email).replace(/[?#&\s]/g, '');
+
 const AgentDashboardPage = () => {
   const { user, token } = useAuth();
   const { isDark } = useTheme();
@@ -445,13 +448,13 @@ const AgentDashboardPage = () => {
 
                       <div className="flex items-center gap-4 text-xs pt-1">
                         {inq.customerPhone && (
-                          <a href={`tel:${inq.customerPhone}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
+                          <a href={`tel:${sanitizeTel(inq.customerPhone)}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
                             <Phone className="w-3.5 h-3.5" />
                             <span>{inq.customerPhone}</span>
                           </a>
                         )}
                         {inq.customerEmail && (
-                          <a href={`mailto:${inq.customerEmail}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
+                          <a href={`mailto:${sanitizeMailto(inq.customerEmail)}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
                             <Mail className="w-3.5 h-3.5" />
                             <span>{inq.customerEmail}</span>
                           </a>
@@ -762,7 +765,7 @@ const AgentDashboardPage = () => {
                     <div className="flex items-center gap-4 text-xs pt-1">
                       {inq.customerPhone && (
                         <a
-                          href={`tel:${inq.customerPhone}`}
+                          href={`tel:${sanitizeTel(inq.customerPhone)}`}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold ${
                             isDark ? 'border-zinc-800 bg-zinc-800/40 hover:bg-zinc-800 text-zinc-200' : 'border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-900'
                           }`}
@@ -773,7 +776,7 @@ const AgentDashboardPage = () => {
                       )}
                       {inq.customerEmail && (
                         <a
-                          href={`mailto:${inq.customerEmail}`}
+                          href={`mailto:${sanitizeMailto(inq.customerEmail)}`}
                           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold ${
                             isDark ? 'border-zinc-800 bg-zinc-800/40 hover:bg-zinc-800 text-zinc-200' : 'border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-900'
                           }`}
@@ -829,13 +832,13 @@ const AgentDashboardPage = () => {
 
                     <div className="flex items-center gap-3 text-xs pt-1">
                       {v.customerPhone && (
-                        <a href={`tel:${v.customerPhone}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
+                        <a href={`tel:${sanitizeTel(v.customerPhone)}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
                           <Phone className="w-3.5 h-3.5" />
                           <span>{v.customerPhone}</span>
                         </a>
                       )}
                       {v.customerEmail && (
-                        <a href={`mailto:${v.customerEmail}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
+                        <a href={`mailto:${sanitizeMailto(v.customerEmail)}`} className={`flex items-center gap-1 hover:underline ${subText}`}>
                           <Mail className="w-3.5 h-3.5" />
                           <span>{v.customerEmail}</span>
                         </a>

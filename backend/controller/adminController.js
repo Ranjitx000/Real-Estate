@@ -78,6 +78,9 @@ export const getAllUsers = async (req, res) => {
 // @access  Private/Admin
 export const deleteUser = async (req, res) => {
   try {
+    if (req.params.id === req.user._id.toString()) {
+      return res.status(400).json({ success: false, message: "Cannot delete your own admin account" });
+    }
     const user = await User.findById(req.params.id);
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found" });
@@ -228,11 +231,34 @@ export const getAnalytics = async (req, res) => {
 export const updateUser = async (req, res) => {
   try {
     const { role, isBlocked } = req.body;
+    const isSelf = req.params.id === req.user._id.toString();
     const updateData = {};
-    if (role) updateData.role = role;
-    if (isBlocked !== undefined) updateData.isBlocked = isBlocked;
 
-    const user = await User.findByIdAndUpdate(req.params.id, updateData, { new: true }).select("-password");
+    if (role !== undefined) {
+      if (!["user", "agent", "owner", "admin"].includes(role)) {
+        return res.status(400).json({ success: false, message: "Invalid role" });
+      }
+      if (isSelf && role !== "admin") {
+        return res.status(400).json({ success: false, message: "Cannot demote your own admin account" });
+      }
+      updateData.role = role;
+    }
+
+    if (isBlocked !== undefined) {
+      if (typeof isBlocked !== "boolean") {
+        return res.status(400).json({ success: false, message: "isBlocked must be a boolean" });
+      }
+      if (isSelf && isBlocked) {
+        return res.status(400).json({ success: false, message: "Cannot block your own admin account" });
+      }
+      updateData.isBlocked = isBlocked;
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    ).select("-password");
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
 
     res.json({ success: true, data: user });
@@ -246,7 +272,25 @@ export const updateUser = async (req, res) => {
 // @access  Private/Admin
 export const updatePropertyGeneral = async (req, res) => {
   try {
-    const property = await Property.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const allowedFields = [
+      "title", "description", "status", "approvalStatus", "isFeatured",
+      "propertyType", "price", "currency", "rentFrequency", "hoaFees",
+      "taxesAnnual", "isNegotiable", "bedrooms", "bathrooms", "areaSqft",
+      "lotSize", "parking", "yearBuilt", "floors", "ownershipType",
+      "location", "videoUrl", "virtualTourUrl", "amenities", "tags", "neighborhood"
+    ];
+    const updateData = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        updateData[field] = req.body[field];
+      }
+    }
+
+    const property = await Property.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    );
     if (!property) return res.status(404).json({ success: false, message: "Property not found" });
 
     res.json({ success: true, data: property });
@@ -276,7 +320,16 @@ export const getAllInquiries = async (req, res) => {
 // @access  Private/Admin
 export const updateInquiry = async (req, res) => {
   try {
-    const inquiry = await Inquiry.findByIdAndUpdate(req.params.id, req.body, { new: true })
+    const updateData = {};
+    if (req.body.status !== undefined) updateData.status = req.body.status;
+    if (req.body.assignedAgent !== undefined) updateData.assignedAgent = req.body.assignedAgent;
+    if (req.body.message !== undefined) updateData.message = req.body.message;
+
+    const inquiry = await Inquiry.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    )
       .populate("customer", "name email phone")
       .populate("property", "title price location")
       .populate("assignedAgent", "name email phone");
@@ -310,7 +363,17 @@ export const getAllVisits = async (req, res) => {
 // @access  Private/Admin
 export const updateVisit = async (req, res) => {
   try {
-    const visit = await Visit.findByIdAndUpdate(req.params.id, req.body, { new: true })
+    const updateData = {};
+    if (req.body.status !== undefined) updateData.status = req.body.status;
+    if (req.body.visitDate !== undefined) updateData.visitDate = req.body.visitDate;
+    if (req.body.agent !== undefined) updateData.agent = req.body.agent;
+    if (req.body.notes !== undefined) updateData.notes = req.body.notes;
+
+    const visit = await Visit.findByIdAndUpdate(
+      req.params.id,
+      { $set: updateData },
+      { new: true, runValidators: true }
+    )
       .populate("customer", "name email phone")
       .populate("property", "title location price")
       .populate("agent", "name email phone");
@@ -324,6 +387,31 @@ export const updateVisit = async (req, res) => {
 };
 
 
+function isSafePublicHttpsUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      host === "::1" ||
+      /^127\./.test(host) ||
+      /^10\./.test(host) ||
+      /^192\.168\./.test(host) ||
+      /^169\.254\./.test(host) ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      /^0\./.test(host)
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // @desc    Bulk import properties
 // @route   POST /api/v1/admin/properties/bulk
 // @access  Private/Admin
@@ -333,6 +421,9 @@ export const bulkImportProperties = async (req, res) => {
     
     if (!properties || !Array.isArray(properties)) {
       return res.status(400).json({ success: false, message: "Properties array is required." });
+    }
+    if (properties.length > 100) {
+      return res.status(400).json({ success: false, message: "Maximum 100 properties per bulk import request." });
     }
 
     const results = {
@@ -393,13 +484,20 @@ export const bulkImportProperties = async (req, res) => {
             }
         }
 
-        // Image Auto Import
+        // Image Auto Import (https-only public URLs, capped at 10 per property)
         let images = [];
-        if (propData.imageUrls) {
-            const urls = propData.imageUrls.split(',').map(u => u.trim()).filter(u => u);
+        if (typeof propData.imageUrls === "string" && propData.imageUrls.trim()) {
+            const urls = propData.imageUrls.split(',').map(u => u.trim()).filter(Boolean).slice(0, 10);
             for (let i = 0; i < urls.length; i++) {
+                if (!isSafePublicHttpsUrl(urls[i])) {
+                    console.log("Blocked unsafe image URL in bulk import:", urls[i]);
+                    continue;
+                }
                 try {
-                    const result = await cloudinary.uploader.upload(urls[i], { folder: "property" });
+                    const result = await cloudinary.uploader.upload(urls[i], {
+                        folder: "property",
+                        resource_type: "image",
+                    });
                     images.push({
                         url: result.secure_url,
                         isFeatured: i === 0,

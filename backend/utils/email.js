@@ -39,12 +39,20 @@ const createTransporter = () => {
   return null;
 };
 
+const escapeHtml = (str = "") =>
+  String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 /**
  * Generates responsive, modern HTML template for password reset OTP email
  */
 const getResetOtpEmailTemplate = ({ name, otp }) => {
-  const recipientName = name ? name : "User";
-  const appName = process.env.APP_NAME || "EstateVault";
+  const recipientName = escapeHtml(name ? name : "User");
+  const appName = escapeHtml(process.env.APP_NAME || "EstateVault");
 
   return `
 <!DOCTYPE html>
@@ -232,8 +240,8 @@ export const sendPasswordResetOtpEmail = async ({ to, name, otp }) => {
  * Generates responsive, modern HTML template for email verification OTP
  */
 const getVerificationOtpEmailTemplate = ({ name, otp, role }) => {
-  const recipientName = name ? name : "New Member";
-  const appName = process.env.APP_NAME || "EstateVault";
+  const recipientName = escapeHtml(name ? name : "New Member");
+  const appName = escapeHtml(process.env.APP_NAME || "EstateVault");
   const isAgent = role === "agent";
   const roleLabel = isAgent ? "Agent / Broker" : "Member";
 

@@ -5,43 +5,42 @@ import User from "./models/User.js";
 
 async function seedAdmin() {
   try {
-    if (!process.env.MONGODBURL) {
-      throw new Error("MONGODBURL not found in .env");
+    const mongoUrl = process.env.MONGODBURL;
+    const adminEmail = process.env.SEED_ADMIN_EMAIL?.toLowerCase().trim();
+    const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+    const adminPhone = process.env.SEED_ADMIN_PHONE || "+919999999999";
+
+    if (!mongoUrl) {
+      throw new Error("MONGODBURL not found in environment");
+    }
+    if (!adminEmail || !adminPassword || adminPassword.length < 10) {
+      throw new Error("Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (min 10 chars) in environment before running seedAdmin.js");
     }
 
-    await mongoose.connect(process.env.MONGODBURL);
+    await mongoose.connect(mongoUrl);
     console.log("Connected to MongoDB.");
 
-    // 1. Promote existing user Ranjit to admin if present
-    const existingRanjit = await User.findOne({ email: "ranjipawar222@gmail.com" });
-    if (existingRanjit) {
-      existingRanjit.role = "admin";
-      await existingRanjit.save();
-      console.log("Promoted existing user ranjipawar222@gmail.com to admin.");
-    }
-
-    // 2. Create or reset dedicated Admin account
-    const adminEmail = "admin@realestate.com";
     let adminUser = await User.findOne({ email: adminEmail });
 
     if (!adminUser) {
       adminUser = new User({
         name: "Super Admin",
         email: adminEmail,
-        phone: "+919999999999",
-        password: "Admin@123456",
+        phone: adminPhone,
+        password: adminPassword,
         role: "admin",
         isVerified: true,
         isBlocked: false,
       });
       await adminUser.save();
-      console.log("Created new dedicated admin user: admin@realestate.com / Admin@123456");
+      console.log(`Created dedicated admin user: ${adminEmail}`);
     } else {
       adminUser.role = "admin";
-      adminUser.password = "Admin@123456"; // triggers bcrypt pre-save
+      adminUser.password = adminPassword; // triggers bcrypt pre-save
+      adminUser.isVerified = true;
       adminUser.isBlocked = false;
       await adminUser.save();
-      console.log("Updated dedicated admin user password: admin@realestate.com / Admin@123456");
+      console.log(`Updated dedicated admin user: ${adminEmail}`);
     }
 
     console.log("Admin seeding completed successfully.");

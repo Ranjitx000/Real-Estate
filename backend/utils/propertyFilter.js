@@ -1,25 +1,31 @@
-
 function escapeRegExp(string = "") {
   return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function asString(val) {
+  if (typeof val === "string") return val;
+  if (Array.isArray(val) && typeof val[0] === "string") return val[0];
+  return "";
+}
+
 export const buildPropertyFilter = (query = {}) => {
   const {
-    city,
-    state,
     minPrice,
     maxPrice,
-    status,
-    propertyType,
     price,
     bedrooms,
-    amenities,
-    tags,
-    parking,
     minArea,
     maxArea,
-    search,
   } = query;
+
+  const city = asString(query.city);
+  const state = asString(query.state);
+  const status = asString(query.status);
+  const propertyType = asString(query.propertyType);
+  const amenities = asString(query.amenities);
+  const tags = asString(query.tags);
+  const parking = asString(query.parking);
+  const search = asString(query.search);
 
   const filter = {};
 
@@ -60,7 +66,7 @@ export const buildPropertyFilter = (query = {}) => {
     const max = Number(maxPrice);
     filter.price = filter.price || {}; // merge with exact price if set earlier
     if (!isNaN(min)) filter.price.$gte = min;
-    if (!isNaN(max)) filter.price.$lte = max; 
+    if (!isNaN(max)) filter.price.$lte = max;
 
     // If price ended up empty (both invalid), delete it
     if (Object.keys(filter.price).length === 0) delete filter.price;
@@ -96,7 +102,7 @@ export const buildPropertyFilter = (query = {}) => {
 
   // Text search (title, description, city, or street)
   if (search) {
-    const s = escapeRegExp(String(search).trim());
+    const s = escapeRegExp(search.trim());
     if (s.length) {
       filter.$or = [
         { title: { $regex: s, $options: "i" } },
