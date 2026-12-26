@@ -16,6 +16,7 @@ import {
 import { Link } from 'react-router-dom';
 import { API } from '../config/api';
 import { cachedFetch } from '../utils/fastCache';
+import { recordSearchSignals, recordPropertyInteraction } from '../utils/userPreferences';
 
 const PRESET_PROMPTS = [
   "Find me luxury villas with swimming pool under ₹4 Cr",
@@ -37,6 +38,7 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
     const q = (searchQuery || query).trim();
     if (!q) return;
 
+    recordSearchSignals({ query: q, source: 'ai_matchmaker' });
     setAnalyzing(true);
     setRecommendations(null);
     setParsedIntent(null);
@@ -246,7 +248,10 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
 
                   <Link
                     to={`/property/${p.slug || p._id}`}
-                    onClick={onClose}
+                    onClick={() => {
+                      recordPropertyInteraction(p, 'click', 0);
+                      onClose();
+                    }}
                     className="px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-white keep-white hover:bg-slate-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors shrink-0 flex items-center gap-1 font-geist"
                   >
                     <span>View Home</span>

@@ -16,6 +16,7 @@ import {
   getSimilarPropertiesHandler,
   getPersonalizedRecommendationsHandler,
   getAiRecommendationsHandler,
+  trackBehaviorEvent,
 } from "../controller/usercontroller.js";
 import upload from "../middleware/upload.js";
 import { authorize, protect, optionalAuth } from "../middleware/auth.js";
@@ -54,10 +55,19 @@ propertyRoutes.put(
 );
 propertyRoutes.get("/filter-property", getFilteredproperty);
 
-// Fast Recommendation & AI Matching Engine
+const behaviorLimiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 120,
+  message: { success: false, message: "Too many tracking events." },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Fast Recommendation, Behavior Tracking & AI Matching Engine
 propertyRoutes.get("/recommendations/similar/:id", getSimilarPropertiesHandler);
-propertyRoutes.post("/recommendations/for-you", getPersonalizedRecommendationsHandler);
+propertyRoutes.post("/recommendations/for-you", optionalAuth, getPersonalizedRecommendationsHandler);
 propertyRoutes.post("/recommendations/ai-match", getAiRecommendationsHandler);
+propertyRoutes.post("/recommendations/track", behaviorLimiter, optionalAuth, trackBehaviorEvent);
 
 // Lead capture & Engagement (Inquiries, Visits, Favorites)
 propertyRoutes.post("/inquiry", leadLimiter, optionalAuth, createInquiry);

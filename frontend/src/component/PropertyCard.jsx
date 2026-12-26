@@ -4,7 +4,11 @@ import { MapPin, Heart, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API } from '../config/api';
 import { prefetchProperty } from '../utils/fastCache';
-import { isPropertyFavorited, toggleFavoritePreference } from '../utils/userPreferences';
+import {
+  isPropertyFavorited,
+  toggleFavoritePreference,
+  recordPropertyInteraction,
+} from '../utils/userPreferences';
 
 const PropertyCard = ({ property }) => {
   const id = property?._id || property?.id;
@@ -76,6 +80,7 @@ const PropertyCard = ({ property }) => {
   return (
     <Link
       to={`/property/${slugOrId}`}
+      onClick={() => recordPropertyInteraction(property, 'click', 0)}
       onMouseEnter={() => prefetchProperty(slugOrId)}
       onFocus={() => prefetchProperty(slugOrId)}
     >

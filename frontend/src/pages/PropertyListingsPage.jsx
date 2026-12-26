@@ -253,12 +253,19 @@ const PropertyListingsPage = () => {
       if (filters.amenities.parking) query.append('parking', 'true');
       if (filters.amenities.newBuilds) query.append('tags', 'new_launch');
 
+      const trackedAmenities = [...activeAmenities];
+      if (filters.amenities.parking) trackedAmenities.push('parking');
+
       recordSearchSignals({
+        query: debouncedSearch,
         city: debouncedLocation,
         propertyType: filters.type,
         status: filters.status,
+        minPrice: debouncedMinPrice,
         maxPrice: debouncedMaxPrice,
         bedrooms: filters.beds,
+        amenities: trackedAmenities,
+        source: 'listings_filter',
       });
 
       const data = await cachedFetch(`${API.properties.filter}?${query.toString()}`, {

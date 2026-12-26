@@ -39,6 +39,7 @@ export const API = {
     similar: (id, limit = 3) => `${BASE}/api/v1/recommendations/similar/${encodeURIComponent(id)}?limit=${limit}`,
     forYou: `${BASE}/api/v1/recommendations/for-you`,
     aiMatch: `${BASE}/api/v1/recommendations/ai-match`,
+    track: `${BASE}/api/v1/recommendations/track`,
   },
 
   // ── Leads & Engagement ──────────────────────────────────────────────────────

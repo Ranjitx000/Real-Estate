@@ -37,7 +37,11 @@ import BackButton from '../component/BackButton';
 import SEO from '../component/SEO';
 import { API } from '../config/api.js';
 import { cachedFetch } from '../utils/fastCache.js';
-import { recordPropertyView } from '../utils/userPreferences.js';
+import {
+  getVisitorId,
+  recordPropertyView,
+  recordPropertyInteraction,
+} from '../utils/userPreferences.js';
 
 const defaultImage = 'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg';
 
@@ -99,6 +103,7 @@ const PropertyDetailsPage = () => {
           name: buyerName,
           email: buyerEmail,
           phone: buyerPhone,
+          visitorId: getVisitorId(),
         }),
       });
 
@@ -141,6 +146,7 @@ const PropertyDetailsPage = () => {
           name: buyerName,
           email: buyerEmail,
           phone: buyerPhone,
+          visitorId: getVisitorId(),
         }),
       });
 
@@ -187,6 +193,18 @@ const PropertyDetailsPage = () => {
        fetchSimilarProperties();
     }
   }, [id]);
+
+  // Dwell-time tracking so genuine engagement weighs higher in recommendations
+  useEffect(() => {
+    if (!property?._id) return;
+    const enteredAt = Date.now();
+    return () => {
+      const dwellSeconds = Math.round((Date.now() - enteredAt) / 1000);
+      if (dwellSeconds >= 5) {
+        recordPropertyInteraction(property._id, 'view', dwellSeconds);
+      }
+    };
+  }, [property?._id]);
 
   if (loading) {
     return (

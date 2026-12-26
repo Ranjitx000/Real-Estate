@@ -118,8 +118,10 @@ const HeroSection = () => {
       city: filters.location,
       propertyType: filters.type,
       status: searchType === 'rent' ? 'for_rent' : 'for_sale',
+      minPrice: params.get('minPrice'),
       maxPrice: params.get('maxPrice'),
       bedrooms: params.get('bedrooms'),
+      source: 'hero',
     });
 
     navigate(`/Listing?${params.toString()}`);
@@ -128,6 +130,11 @@ const HeroSection = () => {
   const handleQuickFilter = (paramName, paramValue) => {
     const params = new URLSearchParams();
     params.set(paramName, paramValue);
+    recordSearchSignals({
+      amenities: paramName === 'amenities' ? [paramValue] : paramName === 'parking' ? ['parking'] : [],
+      query: paramName === 'tags' ? paramValue : '',
+      source: 'quick_chip',
+    });
     navigate(`/Listing?${params.toString()}`);
   };
 

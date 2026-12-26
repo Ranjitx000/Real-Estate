@@ -1,4 +1,7 @@
+import { API } from "../config/api";
+
 const STORAGE_KEY = "ev_user_prefs_v1";
+const VISITOR_KEY = "ev_visitor_id_v1";
 
 const DEFAULT_PREFS = {
   viewedIds: [],
@@ -8,7 +11,24 @@ const DEFAULT_PREFS = {
   preferredStatus: null,
   maxBudget: null,
   desiredBeds: null,
+  recentSearches: [],
+  interactions: [],
 };
+
+let lastSearchFingerprint = "";
+
+export function getVisitorId() {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (!id) {
+      id = `ev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(VISITOR_KEY, id);
+    }
+    return id;
+  } catch {
+    return "ev_anon";
+  }
+}
 
 function readPrefs() {
   try {
@@ -22,6 +42,8 @@ function readPrefs() {
       favoriteIds: Array.isArray(parsed.favoriteIds) ? parsed.favoriteIds : [],
       recentCities: Array.isArray(parsed.recentCities) ? parsed.recentCities : [],
       preferredTypes: Array.isArray(parsed.preferredTypes) ? parsed.preferredTypes : [],
+      recentSearches: Array.isArray(parsed.recentSearches) ? parsed.recentSearches : [],
+      interactions: Array.isArray(parsed.interactions) ? parsed.interactions : [],
     };
   } catch {
     return { ...DEFAULT_PREFS };
@@ -42,6 +64,26 @@ function pushUniqueFront(arr, item, maxLen) {
   const clean = String(item).trim();
   if (!clean) return arr;
   return [clean, ...arr.filter((x) => x.toLowerCase() !== clean.toLowerCase())].slice(0, maxLen);
+}
+
+function sendBehaviorToServer(payload) {
+  try {
+    const token = localStorage.getItem("token");
+    fetch(API.recommendations.track, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        visitorId: getVisitorId(),
+        ...payload,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Non-blocking analytics
+  }
 }
 
 export function isPropertyFavorited(propertyId) {
@@ -69,6 +111,14 @@ export function toggleFavoritePreference(property) {
     if (property?.status === "for_sale" || property?.status === "for_rent") {
       prefs.preferredStatus = property.status;
     }
+    prefs.interactions = [
+      { propertyId: id, action: "favorite", dwellSeconds: 0, createdAt: new Date().toISOString() },
+      ...prefs.interactions,
+    ].slice(0, 30);
+    sendBehaviorToServer({
+      type: "interaction",
+      interaction: { propertyId: id, action: "favorite", dwellSeconds: 0 },
+    });
   }
 
   writePrefs(prefs);
@@ -91,43 +141,104 @@ export function recordPropertyView(property) {
     prefs.preferredStatus = property.status;
   }
 
+  prefs.interactions = [
+    { propertyId: id, action: "view", dwellSeconds: 0, createdAt: new Date().toISOString() },
+    ...prefs.interactions,
+  ].slice(0, 30);
+
   writePrefs(prefs);
+  sendBehaviorToServer({
+    type: "interaction",
+    interaction: { propertyId: id, action: "view", dwellSeconds: 0 },
+  });
 }
 
-export function recordSearchSignals({ city, propertyType, status, maxPrice, bedrooms } = {}) {
+export function recordPropertyInteraction(propertyOrId, action = "click", dwellSeconds = 0) {
+  const id = String(
+    typeof propertyOrId === "string"
+      ? propertyOrId
+      : propertyOrId?._id || propertyOrId?.id || ""
+  );
+  if (!id) return;
+
+  const cleanDwell = Math.min(Math.max(Math.round(Number(dwellSeconds) || 0), 0), 3600);
   const prefs = readPrefs();
-  let changed = false;
+  prefs.interactions = [
+    { propertyId: id, action, dwellSeconds: cleanDwell, createdAt: new Date().toISOString() },
+    ...prefs.interactions,
+  ].slice(0, 30);
+  writePrefs(prefs);
 
-  if (city && String(city).trim()) {
-    prefs.recentCities = pushUniqueFront(prefs.recentCities, city, 6);
-    changed = true;
-  }
-  if (propertyType && propertyType !== "Any type") {
-    prefs.preferredTypes = pushUniqueFront(prefs.preferredTypes, propertyType.toLowerCase(), 5);
-    changed = true;
-  }
-  if (status === "for_sale" || status === "for_rent") {
-    prefs.preferredStatus = status;
-    changed = true;
-  }
-  const parsedBudget = Number(maxPrice);
-  if (Number.isFinite(parsedBudget) && parsedBudget > 0) {
-    prefs.maxBudget = parsedBudget;
-    changed = true;
-  }
-  const parsedBeds = Number(String(bedrooms || "").match(/\d+/)?.[0]);
-  if (Number.isFinite(parsedBeds) && parsedBeds > 0) {
-    prefs.desiredBeds = parsedBeds;
-    changed = true;
+  sendBehaviorToServer({
+    type: "interaction",
+    interaction: { propertyId: id, action, dwellSeconds: cleanDwell },
+  });
+}
+
+export function recordSearchSignals({
+  query = "",
+  city = "",
+  propertyType = "",
+  status = "",
+  minPrice = null,
+  maxPrice = null,
+  bedrooms = null,
+  amenities = [],
+  source = "listings_filter",
+} = {}) {
+  const cleanQuery = String(query || "").trim();
+  const cleanCity = String(city || "").trim();
+  const cleanType = propertyType && propertyType !== "Any type" ? String(propertyType).toLowerCase().trim() : "";
+  const cleanStatus = status === "for_sale" || status === "for_rent" ? status : "";
+  const parsedMin = Number(minPrice) > 0 ? Number(minPrice) : null;
+  const parsedMax = Number(maxPrice) > 0 ? Number(maxPrice) : null;
+  const parsedBeds = Number(String(bedrooms || "").match(/\d+/)?.[0]) || null;
+  const cleanAmenities = Array.isArray(amenities)
+    ? amenities.map((a) => String(a).toLowerCase().trim()).filter(Boolean)
+    : [];
+
+  if (!cleanQuery && !cleanCity && !cleanType && !cleanStatus && !parsedMax && !parsedBeds && cleanAmenities.length === 0) {
+    return;
   }
 
-  if (changed) writePrefs(prefs);
+  const fingerprint = JSON.stringify([cleanQuery, cleanCity, cleanType, cleanStatus, parsedMin, parsedMax, parsedBeds, cleanAmenities, source]);
+  if (fingerprint === lastSearchFingerprint) return;
+  lastSearchFingerprint = fingerprint;
+
+  const prefs = readPrefs();
+  if (cleanCity) prefs.recentCities = pushUniqueFront(prefs.recentCities, cleanCity, 6);
+  if (cleanType) prefs.preferredTypes = pushUniqueFront(prefs.preferredTypes, cleanType, 5);
+  if (cleanStatus) prefs.preferredStatus = cleanStatus;
+  if (parsedMax) prefs.maxBudget = parsedMax;
+  if (parsedBeds) prefs.desiredBeds = parsedBeds;
+
+  const searchEvent = {
+    query: cleanQuery,
+    city: cleanCity,
+    propertyType: cleanType,
+    status: cleanStatus,
+    minPrice: parsedMin,
+    maxPrice: parsedMax,
+    bedrooms: parsedBeds,
+    amenities: cleanAmenities,
+    source,
+    createdAt: new Date().toISOString(),
+  };
+
+  prefs.recentSearches = [searchEvent, ...prefs.recentSearches].slice(0, 15);
+  writePrefs(prefs);
+  sendBehaviorToServer({ type: "search", search: searchEvent });
 }
 
 export function getRecommendationSignals() {
-  return readPrefs();
+  return {
+    visitorId: getVisitorId(),
+    ...readPrefs(),
+  };
 }
 
 export function clearRecommendationHistory() {
+  lastSearchFingerprint = "";
   writePrefs({ ...DEFAULT_PREFS });
+  sendBehaviorToServer({ type: "clear" });
 }

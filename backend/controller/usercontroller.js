@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Property from "../models/schema.js";
 import Inquiry from "../models/Inquiry.js";
 import Visit from "../models/Visit.js";
+import UserBehavior from "../models/UserBehavior.js";
 import slugify from "slugify";
 import cloudinary from "../config/cloudinary.js";
 import streamifier from "streamifier";
@@ -412,6 +413,18 @@ export const createInquiry = async (req, res) => {
     const inquiry = new Inquiry(inquiryData);
     await inquiry.save();
 
+    if (req.body?.visitorId || req.user?._id) {
+      const vId = String(req.body?.visitorId || `user:${req.user._id}`).slice(0, 80);
+      UserBehavior.findOneAndUpdate(
+        { visitorId: vId },
+        {
+          ...(req.user?._id ? { $set: { user: req.user._id, lastActiveAt: new Date() } } : { $set: { lastActiveAt: new Date() } }),
+          $push: { interactions: { $each: [{ propertyId: property._id, action: "inquiry", dwellSeconds: 0, createdAt: new Date() }], $slice: -40 } },
+        },
+        { upsert: true }
+      ).catch(() => {});
+    }
+
     res.status(201).json({
       success: true,
       message: "Your inquiry has been submitted! An agent will contact you shortly.",
@@ -469,6 +482,18 @@ export const createVisit = async (req, res) => {
 
     const visit = new Visit(visitData);
     await visit.save();
+
+    if (req.body?.visitorId || req.user?._id) {
+      const vId = String(req.body?.visitorId || `user:${req.user._id}`).slice(0, 80);
+      UserBehavior.findOneAndUpdate(
+        { visitorId: vId },
+        {
+          ...(req.user?._id ? { $set: { user: req.user._id, lastActiveAt: new Date() } } : { $set: { lastActiveAt: new Date() } }),
+          $push: { interactions: { $each: [{ propertyId: property._id, action: "visit", dwellSeconds: 0, createdAt: new Date() }], $slice: -40 } },
+        },
+        { upsert: true }
+      ).catch(() => {});
+    }
 
     res.status(201).json({
       success: true,
@@ -885,19 +910,190 @@ export const getSimilarPropertiesHandler = async (req, res) => {
   }
 };
 
+// ── BEHAVIOR TRACKING: Record Search Queries, Filters & Property Interactions ─
+export const trackBehaviorEvent = async (req, res) => {
+  try {
+    const { visitorId: rawVisitorId, type, search, interaction } = req.body || {};
+    const visitorId = String(rawVisitorId || (req.user?._id ? `user:${req.user._id}` : "")).trim().slice(0, 80);
+
+    if (!visitorId) {
+      return res.status(400).json({ success: false, message: "visitorId is required" });
+    }
+
+    if (type === "clear") {
+      await UserBehavior.findOneAndUpdate(
+        { visitorId },
+        { $set: { searches: [], interactions: [], lastActiveAt: new Date() } }
+      );
+      return res.status(200).json({ success: true, cleared: true });
+    }
+
+    const updateDoc = {
+      $set: {
+        lastActiveAt: new Date(),
+        ...(req.user?._id ? { user: req.user._id } : {}),
+      },
+    };
+
+    if (type === "search" && search && typeof search === "object") {
+      const cleanSearch = {
+        query: String(search.query || "").trim().slice(0, 200),
+        city: String(search.city || "").trim().slice(0, 80),
+        propertyType: String(search.propertyType || "").trim().slice(0, 40),
+        status: String(search.status || "").trim().slice(0, 20),
+        minPrice: Number.isFinite(Number(search.minPrice)) && Number(search.minPrice) > 0 ? Number(search.minPrice) : null,
+        maxPrice: Number.isFinite(Number(search.maxPrice)) && Number(search.maxPrice) > 0 ? Number(search.maxPrice) : null,
+        bedrooms: Number.isFinite(Number(search.bedrooms)) && Number(search.bedrooms) > 0 ? Number(search.bedrooms) : null,
+        amenities: Array.isArray(search.amenities)
+          ? search.amenities.map((a) => String(a).trim().toLowerCase()).filter(Boolean).slice(0, 10)
+          : [],
+        source: ["hero", "listings_filter", "quick_chip", "ai_matchmaker"].includes(search.source)
+          ? search.source
+          : "listings_filter",
+        createdAt: new Date(),
+      };
+
+      const hasContent =
+        cleanSearch.query ||
+        cleanSearch.city ||
+        cleanSearch.propertyType ||
+        cleanSearch.status ||
+        cleanSearch.maxPrice ||
+        cleanSearch.bedrooms ||
+        cleanSearch.amenities.length > 0;
+
+      if (!hasContent) {
+        return res.status(200).json({ success: true, ignored: true });
+      }
+
+      updateDoc.$push = { searches: { $each: [cleanSearch], $slice: -25 } };
+    } else if (type === "interaction" && interaction && typeof interaction === "object") {
+      const rawPid = String(interaction.propertyId || "").trim();
+      let resolvedId = mongoose.Types.ObjectId.isValid(rawPid) ? rawPid : null;
+
+      if (!resolvedId && rawPid) {
+        const found = await Property.findOne({ slug: rawPid }, "_id").lean();
+        if (found?._id) resolvedId = String(found._id);
+      }
+
+      if (!resolvedId) {
+        return res.status(200).json({ success: true, ignored: true });
+      }
+
+      const allowedActions = ["view", "click", "favorite", "inquiry", "visit"];
+      const action = allowedActions.includes(interaction.action) ? interaction.action : "view";
+      const dwellSeconds = Math.min(Math.max(Number(interaction.dwellSeconds) || 0, 0), 3600);
+
+      updateDoc.$push = {
+        interactions: {
+          $each: [{ propertyId: resolvedId, action, dwellSeconds, createdAt: new Date() }],
+          $slice: -40,
+        },
+      };
+    } else {
+      return res.status(400).json({ success: false, message: "Invalid tracking event" });
+    }
+
+    await UserBehavior.findOneAndUpdate({ visitorId }, updateDoc, { upsert: true });
+    return res.status(202).json({ success: true });
+  } catch (error) {
+    console.error("trackBehaviorEvent error:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Build collaborative co-visitation map from recent user behavior sessions (cached 60s)
+async function getCollaborativeCoViewScores(activeSeedIds = [], visitorId = null) {
+  if (!activeSeedIds.length) return null;
+  const seedSet = new Set(activeSeedIds.map(String));
+
+  let recentPeers = null;
+  const peerCacheKey = "recommendations:peers:v1";
+  const cachedPeers = await redisClient.get(peerCacheKey);
+  if (cachedPeers) {
+    recentPeers = JSON.parse(cachedPeers);
+  } else {
+    recentPeers = await UserBehavior.find({}, "visitorId interactions.propertyId")
+      .sort({ lastActiveAt: -1 })
+      .limit(80)
+      .lean();
+    await redisClient.set(peerCacheKey, JSON.stringify(recentPeers), { EX: 60 });
+  }
+
+  const coScores = new Map();
+  for (const peer of recentPeers) {
+    if (visitorId && peer.visitorId === visitorId) continue;
+    const peerIds = (peer.interactions || []).map((x) => String(x.propertyId));
+    const overlap = peerIds.filter((pid) => seedSet.has(pid)).length;
+    if (overlap === 0) continue;
+
+    for (const pid of peerIds) {
+      if (!seedSet.has(pid)) {
+        coScores.set(pid, (coScores.get(pid) || 0) + overlap);
+      }
+    }
+  }
+  return coScores.size > 0 ? coScores : null;
+}
+
 // ── RECOMMENDATIONS: Personalized "For You" Feed ─────────────────────────────
 export const getPersonalizedRecommendationsHandler = async (req, res) => {
   try {
     const signals = req.body || {};
     const limit = Math.min(Math.max(Number(signals.limit) || 6, 1), 12);
+    const visitorId = signals.visitorId ? String(signals.visitorId).trim().slice(0, 80) : null;
 
-    const { source, catalog } = await getApprovedCatalog();
-    const result = getPersonalizedRecommendations(signals, catalog, limit);
+    const behaviorQuery = visitorId
+      ? { visitorId }
+      : req.user?._id
+      ? { user: req.user._id }
+      : null;
+
+    const [{ source, catalog }, storedBehavior] = await Promise.all([
+      getApprovedCatalog(),
+      behaviorQuery ? UserBehavior.findOne(behaviorQuery).lean() : Promise.resolve(null),
+    ]);
+
+    const mergedSearches = [
+      ...(Array.isArray(signals.recentSearches) ? signals.recentSearches : []),
+      ...((storedBehavior?.searches || []).slice().reverse()),
+    ];
+
+    const mergedInteractions = [
+      ...(Array.isArray(signals.interactions) ? signals.interactions : []),
+      ...((storedBehavior?.interactions || []).slice().reverse()),
+    ];
+
+    const seedIds = Array.from(
+      new Set([
+        ...(Array.isArray(signals.viewedIds) ? signals.viewedIds.map(String) : []),
+        ...(Array.isArray(signals.favoriteIds) ? signals.favoriteIds.map(String) : []),
+        ...mergedInteractions.map((x) => String(x.propertyId)),
+      ])
+    ).slice(0, 15);
+
+    const coViewScores = await getCollaborativeCoViewScores(seedIds, visitorId);
+
+    const result = getPersonalizedRecommendations(
+      {
+        ...signals,
+        recentSearches: mergedSearches,
+        interactions: mergedInteractions,
+      },
+      catalog,
+      limit,
+      coViewScores
+    );
 
     return res.status(200).json({
       success: true,
       source,
       personalized: result.personalized,
+      signalsUsed: {
+        searches: mergedSearches.length,
+        interactions: mergedInteractions.length,
+        collaborativeBoosts: coViewScores ? coViewScores.size : 0,
+      },
       data: result.recommendations,
     });
   } catch (error) {
