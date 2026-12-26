@@ -43,27 +43,27 @@ const Footer = () => {
               </h4>
               <ul className="mt-3 space-y-2">
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     About
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Press
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Careers
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Partners
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Investor Relations
                   </a>
                 </li>
@@ -77,22 +77,22 @@ const Footer = () => {
               </h4>
               <ul className="mt-3 space-y-2">
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     iOS App
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Android App
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     TV App
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Virtual Reality
                   </a>
                 </li>
@@ -106,27 +106,27 @@ const Footer = () => {
               </h4>
               <ul className="mt-3 space-y-2">
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Buy with EstateVault
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Sell with EstateVault
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Concierge
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Agent Finder
                   </a>
                 </li>
                 <li>
-                  <a href="#" className="text-sm text-neutral-300 hover:text-white font-geist">
+                  <a href="#" className="text-sm text-neutral-300 hover:text-slate-950 dark:hover:text-white font-geist">
                     Neighborhood Guides
                   </a>
                 </li>
@@ -137,27 +137,27 @@ const Footer = () => {
           {/* Bottom Bar */}
           <div className="mt-6 pt-6 border-t border-white/10 flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
             <nav className="flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-neutral-400 font-geist">
-              <a href="#" className="hover:text-neutral-200">
+              <a href="#" className="hover:text-slate-900 dark:hover:text-neutral-200">
                 Fair Housing Statement
               </a>
               <span className="text-neutral-700">•</span>
-              <a href="#" className="hover:text-neutral-200">
+              <a href="#" className="hover:text-slate-900 dark:hover:text-neutral-200">
                 Privacy Policy
               </a>
               <span className="text-neutral-700">•</span>
-              <a href="#" className="hover:text-neutral-200">
+              <a href="#" className="hover:text-slate-900 dark:hover:text-neutral-200">
                 Terms of Use
               </a>
               <span className="text-neutral-700">•</span>
-              <a href="#" className="hover:text-neutral-200">
+              <a href="#" className="hover:text-slate-900 dark:hover:text-neutral-200">
                 Accessibility
               </a>
               <span className="text-neutral-700">•</span>
-              <a href="#" className="hover:text-neutral-200">
+              <a href="#" className="hover:text-slate-900 dark:hover:text-neutral-200">
                 DMCA
               </a>
               <span className="text-neutral-700">•</span>
-              <a href="#" className="hover:text-neutral-200">
+              <a href="#" className="hover:text-slate-900 dark:hover:text-neutral-200">
                 Sitemap
               </a>
             </nav>

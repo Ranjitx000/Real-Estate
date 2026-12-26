@@ -63,7 +63,7 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#07080c] select-none overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+      className={`fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-slate-50 dark:bg-[#07080c] select-none overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         isExiting ? 'opacity-0 scale-105 pointer-events-none' : 'opacity-100 scale-100'
       }`}
     >
@@ -84,17 +84,17 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
       <div className="absolute w-[360px] h-[360px] rounded-full bg-amber-500/10 blur-[110px] pointer-events-none translate-x-28 translate-y-24" />
 
       {/* ── Viewport Architectural Framing Elements ───────────────────────── */}
-      <div className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-mono tracking-widest text-white/30 uppercase">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/80 animate-ping" />
+      <div className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase">
+        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400/80 animate-ping" />
         <span>EstateVault · System Online</span>
       </div>
-      <div className="absolute top-6 right-6 text-[10px] font-mono tracking-widest text-white/30 uppercase hidden sm:block">
+      <div className="absolute top-6 right-6 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase hidden sm:block">
         Verified Residences &amp; Estates
       </div>
-      <div className="absolute bottom-6 left-6 text-[10px] font-mono tracking-widest text-white/20 uppercase hidden sm:block">
+      <div className="absolute bottom-6 left-6 text-[10px] font-mono tracking-widest text-slate-400 dark:text-white/20 uppercase hidden sm:block">
         Secured Architecture · AES-256
       </div>
-      <div className="absolute bottom-6 right-6 text-[10px] font-mono tracking-widest text-white/30 uppercase">
+      <div className="absolute bottom-6 right-6 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase">
         {progress === 100 ? 'Ready' : 'Loading Assets'}
       </div>
 
@@ -106,12 +106,12 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
         </div>
 
         {/* Orbital Track 2 (Inner Counter-Clockwise) */}
-        <div className="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-white/10 animate-loader-spin-reverse pointer-events-none">
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-300 shadow-[0_0_10px_#fde047]" />
+        <div className="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border border-slate-300 dark:border-white/10 animate-loader-spin-reverse pointer-events-none">
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-amber-400 dark:bg-amber-300 shadow-[0_0_10px_#fde047]" />
         </div>
 
         {/* Center Crest Box */}
-        <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-black/60 border border-white/15 backdrop-blur-2xl shadow-[0_0_50px_rgba(99,102,241,0.25)] flex items-center justify-center overflow-hidden">
+        <div className="relative w-20 h-20 sm:w-22 sm:h-22 rounded-2xl bg-white/90 dark:bg-black/60 border border-slate-200 dark:border-white/15 backdrop-blur-2xl shadow-[0_0_50px_rgba(99,102,241,0.25)] flex items-center justify-center overflow-hidden">
           {/* Shimmer sweep effect */}
           <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent animate-loader-shimmer pointer-events-none" />
 
@@ -137,13 +137,13 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
         {/* ── Brand Typography ────────────────────────────────────────────── */}
         <div className="mt-8 text-center space-y-1.5">
           <div className="flex items-center justify-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300/80" />
-            <h1 className="text-base sm:text-lg font-semibold tracking-[0.4em] text-white uppercase font-geist">
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300/80" />
+            <h1 className="text-base sm:text-lg font-semibold tracking-[0.4em] text-slate-900 dark:text-white uppercase font-geist">
               EstateVault
             </h1>
-            <Sparkles className="w-3.5 h-3.5 text-amber-300/80" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300/80" />
           </div>
-          <p className="text-[10px] sm:text-[11px] font-normal tracking-[0.25em] text-neutral-400 uppercase">
+          <p className="text-[10px] sm:text-[11px] font-normal tracking-[0.25em] text-slate-600 dark:text-neutral-400 uppercase">
             Architectural Residences &amp; Luxury Living
           </p>
         </div>
@@ -151,7 +151,7 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
         {/* ── Progress Bar & Counter ──────────────────────────────────────── */}
         <div className="mt-7 flex flex-col items-center gap-2.5">
           {/* Track */}
-          <div className="w-52 sm:w-64 h-[2.5px] bg-white/10 rounded-full overflow-hidden relative shadow-inner">
+          <div className="w-52 sm:w-64 h-[2.5px] bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden relative shadow-inner">
             <div
               className="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-amber-300 rounded-full relative transition-all duration-75 ease-out"
               style={{ width: `${progress}%` }}
@@ -162,11 +162,11 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
           </div>
 
           {/* Dynamic Percentage & Status Subtext */}
-          <div className="flex items-center justify-between w-52 sm:w-64 text-neutral-400 text-[11px] font-mono">
-            <span className="text-[10px] tracking-wider text-neutral-400 transition-all duration-300">
+          <div className="flex items-center justify-between w-52 sm:w-64 text-slate-600 dark:text-neutral-400 text-[11px] font-mono">
+            <span className="text-[10px] tracking-wider text-slate-600 dark:text-neutral-400 transition-all duration-300">
               {STATUS_MESSAGES[messageIndex]}
             </span>
-            <span className="text-neutral-200 font-semibold tracking-widest pl-2">
+            <span className="text-slate-900 dark:text-neutral-200 font-semibold tracking-widest pl-2">
               {progress < 10 ? `0${progress}` : progress}%
             </span>
           </div>

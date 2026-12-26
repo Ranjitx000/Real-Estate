@@ -27,7 +27,7 @@ const AboutSection = () => {
               {/* Story Content */}
               <div className="max-w-2xl">
                 <div className="flex items-center gap-3">
-                  <span className="h-px w-8 bg-white/20"></span>
+                  <span className="h-px w-8 bg-slate-300 dark:bg-white/20"></span>
                   <span className="text-sm text-neutral-300 font-geist">About EstateVault</span>
                 </div>
                 

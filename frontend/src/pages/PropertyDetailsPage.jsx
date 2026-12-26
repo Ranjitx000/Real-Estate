@@ -413,20 +413,20 @@ const PropertyDetailsPage = () => {
 
               {/* Top-right floating actions */}
               <div className="absolute top-3 right-3 flex items-center gap-2">
-                <button className="inline-flex items-center gap-1.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 px-3 py-1.5 text-xs text-neutral-100 font-geist backdrop-blur-md">
+                <button className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 hover:bg-slate-900 border border-white/20 px-3 py-1.5 text-xs text-white keep-white font-geist backdrop-blur-md">
                   <PlayCircle className="w-3.5 h-3.5 stroke-[1.5]" />
                   Virtual tour
                 </button>
-                <button className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-neutral-100 backdrop-blur-md">
+                <button className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-900/80 hover:bg-slate-900 border border-white/20 text-white keep-white backdrop-blur-md">
                   <Maximize2 className="w-3.5 h-3.5 stroke-[1.5]" />
                 </button>
               </div>
 
               {/* Bottom overlay specs */}
               <div className="absolute inset-x-0 bottom-0 p-4">
-                <div className="inline-flex items-center gap-3 rounded-full bg-black/60 border border-white/15 px-3 py-1.5 text-xs text-neutral-200 backdrop-blur-md font-geist">
+                <div className="inline-flex items-center gap-3 rounded-full bg-slate-900/80 border border-white/15 px-3 py-1.5 text-xs text-white keep-white backdrop-blur-md font-geist">
                   <span>ID: {property._id ? property._id.slice(-8).toUpperCase() : 'N/A'}</span>
-                  <span className="w-px h-3 bg-white/20" />
+                  <span className="w-px h-3 bg-white/30" />
                   <span>Verified • New Listing</span>
                 </div>
               </div>
@@ -440,8 +440,8 @@ const PropertyDetailsPage = () => {
                   onClick={() => setActiveImage(index)}
                   className={`relative overflow-hidden rounded-2xl border transition-all duration-300 ${
                     activeImage === index
-                      ? 'border-white/80'
-                      : 'border-white/10 hover:border-white/30'
+                      ? 'border-slate-900 ring-2 ring-slate-900/20 dark:border-white/80 dark:ring-0'
+                      : 'border-slate-200 hover:border-slate-400 dark:border-white/10 dark:hover:border-white/30'
                   }`}
                 >
                   <img
@@ -743,7 +743,7 @@ const PropertyDetailsPage = () => {
                       disabled={isSold || submittingAction === 'tour'}
                       className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold tracking-tight border-0 transition-all font-geist shadow-md ${
                         isSold
-                          ? 'bg-neutral-800 text-neutral-400 cursor-not-allowed opacity-80'
+                          ? 'bg-slate-200 text-slate-600 dark:bg-stone-800 dark:text-neutral-400 cursor-not-allowed opacity-80'
                           : 'text-white bg-slate-900 hover:bg-slate-800 dark:text-neutral-900 dark:bg-white dark:hover:bg-white/90 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer'
                       }`}
                     >
@@ -810,7 +810,7 @@ const PropertyDetailsPage = () => {
               {similarProperties.length > 0 ? similarProperties.map((p) => (
                 <div key={p._id || p.id} className="group relative">
                   <PropertyCard property={p} />
-                  <button className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 text-[11px] font-geist rounded-full bg-black/70 hover:bg-black/90 border border-white/20 px-3 py-1.5 text-neutral-100 backdrop-blur-md">
+                  <button className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 text-[11px] font-geist rounded-full bg-slate-900/85 hover:bg-slate-900 border border-white/20 px-3 py-1.5 text-white keep-white backdrop-blur-md">
                     View details
                     <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
                   </button>
@@ -855,10 +855,10 @@ const NearbyItem = ({ icon, label, value }) => (
 const ScoreCard = ({ label, value, tone }) => {
   const toneClasses =
     tone === 'emerald'
-      ? 'from-emerald-500/20 to-emerald-500/0 text-emerald-200'
+      ? 'from-emerald-500/15 to-emerald-500/0 text-emerald-700 dark:from-emerald-500/20 dark:text-emerald-200'
       : tone === 'sky'
-      ? 'from-sky-500/20 to-sky-500/0 text-sky-200'
-      : 'from-violet-500/20 to-violet-500/0 text-violet-200';
+      ? 'from-sky-500/15 to-sky-500/0 text-sky-700 dark:from-sky-500/20 dark:text-sky-200'
+      : 'from-violet-500/15 to-violet-500/0 text-violet-700 dark:from-violet-500/20 dark:text-violet-200';
 
   return (
     <div className={`rounded-xl border border-white/10 bg-gradient-to-b ${toneClasses} px-3 py-3`}>

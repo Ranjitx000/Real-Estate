@@ -1,0 +1,12 @@
+{
+  "name": "estatevault-api",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint app.js",
+    "output_directory": ".amplify"
+  }
+}

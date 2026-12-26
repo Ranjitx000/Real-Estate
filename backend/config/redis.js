@@ -1,4 +1,4 @@
-import { createClient } from "redis"; 
+import { createClient } from "redis";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -8,22 +8,36 @@ let isRedisReady = false;
 let client = null;
 
 if (url) {
-  // Ensure protocol is present
   if (!url.startsWith("redis://") && !url.startsWith("rediss://")) {
     url = `redis://${url}`;
   }
 
   client = createClient({
     url,
-    pingInterval: 15000, // Send PING every 15s to keep connection alive and prevent ECONNRESET
+    pingInterval: 15000,
     socket: {
+      connectTimeout: 4000,
       keepAlive: 5000,
-      reconnectStrategy: (retries) => Math.min(retries * 100, 3000),
+      reconnectStrategy: (retries) => {
+        if (retries >= 3) {
+          return new Error("Redis reconnect limit reached; falling back to MongoDB.");
+        }
+        return Math.min((retries + 1) * 300, 1500);
+      },
     },
   });
 
+  client.on("ready", () => {
+    isRedisReady = true;
+    console.log("⚡ Redis Client Connected & Ready");
+  });
+
+  client.on("end", () => {
+    isRedisReady = false;
+  });
+
   client.on("error", (error) => {
-    // Filter out common harmless idle socket resets which Redis auto-reconnects
+    isRedisReady = false;
     if (error.code === "ECONNRESET" || error.message.includes("ECONNRESET")) {
       return;
     }
@@ -32,32 +46,15 @@ if (url) {
     }
   });
 
-  client.on("reconnecting", () => {
-    console.log("🔄 Redis Client Reconnecting...");
-  });
-
-  try {
-    await client.connect();
-    await client.ping();
-    console.log("⚡ Redis Client Connected & Authenticated");
-    isRedisReady = true;
-  } catch (error) {
-    if (error.message.includes("NOAUTH")) {
-      console.warn(
-        "⚠️ Redis Authentication Required: Your Redis Cloud instance requires a password.\n" +
-        "   Add your password to REDIS_URL in backend/.env:\n" +
-        "   REDIS_URL=redis://default:<PASSWORD>@redis-17076.crce286.ap-south-1-1.ec2.cloud.redislabs.com:17076\n" +
-        "   (Redis caching is disabled until configured; requests will fall back to MongoDB.)"
-      );
-    } else {
-      console.warn("⚠️ Redis Connection Failed:", error.message, "- running without Redis cache.");
-    }
+  // Connect in background so Express startup is never blocked if Redis is unreachable
+  client.connect().catch((error) => {
+    isRedisReady = false;
+    console.warn("⚠️ Redis Connection Failed:", error.message, "- running without Redis cache.");
     try {
-      await client.disconnect();
+      client.disconnect().catch(() => {});
     } catch (_) {}
     client = null;
-    isRedisReady = false;
-  }
+  });
 } else {
   console.log("ℹ️ No REDIS_URL provided. Running without Redis cache.");
 }
@@ -66,15 +63,27 @@ if (url) {
 const safeRedisClient = {
   get: async (key) => {
     if (!isRedisReady || !client) return null;
-    return await client.get(key);
+    try {
+      return await client.get(key);
+    } catch {
+      return null;
+    }
   },
   set: async (key, val, opts) => {
     if (!isRedisReady || !client) return null;
-    return await client.set(key, val, opts);
+    try {
+      return await client.set(key, val, opts);
+    } catch {
+      return null;
+    }
   },
   del: async (key) => {
     if (!isRedisReady || !client) return null;
-    return await client.del(key);
+    try {
+      return await client.del(key);
+    } catch {
+      return null;
+    }
   },
   isOpen: () => isRedisReady,
   rawClient: () => client,

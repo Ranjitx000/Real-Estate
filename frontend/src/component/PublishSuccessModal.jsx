@@ -198,12 +198,12 @@ export const PublishSuccessModal = ({
 
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity duration-300"
+        className="fixed inset-0 bg-slate-900/50 dark:bg-black/85 backdrop-blur-md transition-opacity duration-300"
         onClick={() => setAutoRedirectPaused(true)}
       />
 
       {/* Modal Dialog */}
-      <div className="relative z-50 w-full max-w-lg overflow-hidden rounded-2xl border border-white/15 bg-neutral-950/95 shadow-2xl backdrop-blur-xl animate-circle-pop transition-all">
+      <div className="relative z-50 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 dark:border-white/15 bg-white/95 dark:bg-neutral-950/95 shadow-2xl backdrop-blur-xl animate-circle-pop transition-all">
         {/* Glow ambient background accents */}
         <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-emerald-500/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 right-0 h-48 w-48 rounded-full bg-amber-500/10 blur-3xl" />
@@ -217,7 +217,7 @@ export const PublishSuccessModal = ({
               <div className="absolute h-24 w-24 rounded-full bg-emerald-500/15 animate-ping opacity-60" />
 
               {/* Main Circular Checkmark Icon */}
-              <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 text-white shadow-lg shadow-emerald-500/40">
+              <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-emerald-600 to-teal-400 text-white keep-white shadow-lg shadow-emerald-500/40">
                 <svg
                   className="h-9 w-9"
                   fill="none"
@@ -239,7 +239,7 @@ export const PublishSuccessModal = ({
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400 tracking-wide uppercase">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 tracking-wide uppercase">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -268,7 +268,7 @@ export const PublishSuccessModal = ({
                       'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg';
                   }}
                 />
-                <span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300 backdrop-blur-sm">
+                <span className="absolute bottom-1 left-1 rounded bg-emerald-600/90 px-1.5 py-0.5 text-[10px] font-medium text-white keep-white backdrop-blur-sm">
                   Active
                 </span>
               </div>
@@ -319,7 +319,7 @@ export const PublishSuccessModal = ({
           <div className="mt-6 flex flex-col gap-2.5">
             <button
               onClick={handleViewListing}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-200 active:scale-[0.98] font-geist shadow-lg shadow-white/10"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white keep-white transition hover:bg-slate-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] font-geist shadow-lg"
             >
               <ExternalLink className="h-4 w-4" />
               View Live Listing
@@ -372,7 +372,7 @@ export const PublishSuccessModal = ({
                   setAutoRedirectPaused(true);
                 }
               }}
-              className="hover:underline text-neutral-400 hover:text-white"
+              className="hover:underline text-slate-600 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white"
             >
               {autoRedirectPaused ? 'Resume timer' : 'Pause'}
             </button>

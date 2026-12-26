@@ -855,7 +855,7 @@ const AgentDashboardPage = () => {
 
       {/* ── EDIT PROPERTY MODAL (Solid & Functional) ────────────────────────── */}
       {editingProperty && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
+        <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${isDark ? 'bg-black/70' : 'bg-slate-900/50 backdrop-blur-xs'}`}>
           <div className={`relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-xl border p-6 space-y-5 shadow-xl ${cardBg}`}>
             <div className={`flex items-center justify-between border-b pb-3 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
               <div>

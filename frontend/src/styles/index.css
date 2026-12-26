@@ -138,41 +138,26 @@ html.light body {
 }
 
 /* Glass Cards & Major Content Containers */
-html.light .bg-black\/80,
-html.light .bg-black\/85,
-html.light .bg-black\/90,
-html.light .bg-black\/95,
-html.light .bg-neutral-950 {
+html.light :is(.bg-black\/80, .bg-black\/85, .bg-black\/90, .bg-black\/95, .bg-neutral-950, .bg-neutral-950\/95):not(.keep-dark) {
   background-color: rgba(255, 255, 255, 0.95) !important;
   border-color: rgba(226, 232, 240, 0.9) !important;
   box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
 }
 
-/* Inner Panels, Search Containers & Sub-cards */
-html.light .bg-black\/60,
-html.light .bg-black\/50,
-html.light .bg-black\/40,
-html.light .bg-black\/30,
-html.light .bg-black\/20,
-html.light .bg-black\/10 {
+/* Inner Panels, Search Containers & Sub-cards (exclude buttons, links, and .keep-dark) */
+html.light :is(.bg-black\/60, .bg-black\/50, .bg-black\/40, .bg-black\/30, .bg-black\/20, .bg-black\/10):not(button):not(a):not(.keep-dark) {
   background-color: rgba(248, 250, 252, 0.92) !important;
   border-color: rgba(226, 232, 240, 0.85) !important;
 }
 
-/* Stat cards & small container blocks */
-html.light .bg-neutral-800,
-html.light .bg-neutral-800\/80,
-html.light .bg-neutral-800\/50,
-html.light .bg-neutral-800\/20 {
+/* Stat cards & small container blocks (exclude buttons, links, and .keep-dark) */
+html.light :is(.bg-neutral-800, .bg-neutral-800\/80, .bg-neutral-800\/50, .bg-neutral-800\/20):not(button):not(a):not(.keep-dark) {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }
 
-/* Property Cards */
-html.light .bg-neutral-900,
-html.light .bg-neutral-900\/90,
-html.light .bg-neutral-900\/80,
-html.light .bg-neutral-900\/50 {
+/* Property Cards (exclude buttons, links, and .keep-dark) */
+html.light :is(.bg-neutral-900, .bg-neutral-900\/90, .bg-neutral-900\/80, .bg-neutral-900\/50):not(button):not(a):not(.keep-dark) {
   background-color: #ffffff !important;
   border-color: rgba(226, 232, 240, 0.9) !important;
   box-shadow: 0 6px 20px -2px rgba(15, 23, 42, 0.06) !important;
@@ -212,9 +197,13 @@ html.light header .bg-white\/5 {
 }
 
 /* Navbar Logo Title & Links */
-html.light header .text-white,
-html.light header span.text-white {
+html.light header .text-white:not(.keep-white),
+html.light header span.text-white:not(.keep-white) {
   color: #0f172a !important;
+}
+html.light header .keep-white,
+html.light header .keep-white * {
+  color: #ffffff !important;
 }
 
 html.light header a.text-neutral-300 {
@@ -285,9 +274,13 @@ html.light h4 {
   color: #0f172a;
 }
 
-/* General text-white override for titles/body sitting directly on light page surfaces */
-html.light .text-white {
+/* General text-white & hover:text-white override for titles/body on light page surfaces */
+html.light .text-white:not(.keep-white),
+html.light .hover\:text-white:not(.keep-white):hover {
   color: #0f172a;
+}
+html.light .hover\:text-neutral-200:not(.keep-white):hover {
+  color: #1e293b;
 }
 
 /* Secondary & Muted Text in Light Mode */
@@ -346,39 +339,49 @@ html.light .btn-dark-invert * {
 
 /* ─────────────────────────────────────────────────────────────
    CRITICAL PRIORITY: ALL DARK BUTTONS, BADGES & OVERLAYS IN LIGHT MODE
-   MUST UNCONDITIONALLY RENDER PURE CRISP WHITE TEXT & ICONS
+   Match ONLY unprefixed solid dark/colored classes (never dark:, hover:, or -50/-500/10 tints)
 ───────────────────────────────────────────────────────────── */
-html.light button[class*="bg-zinc-9"],
-html.light button[class*="bg-zinc-8"],
-html.light button[class*="bg-slate-9"],
-html.light button[class*="bg-slate-8"],
-html.light button[class*="bg-neutral-9"],
-html.light button[class*="bg-neutral-8"],
-html.light button[class*="bg-gray-9"],
-html.light button[class*="bg-black"],
-html.light button[class*="bg-indigo-"],
-html.light button[class*="bg-blue-"],
-html.light button[class*="bg-emerald-"],
-html.light button[class*="bg-red-"],
-html.light button[class*="bg-rose-"],
-html.light a[class*="bg-zinc-9"],
-html.light a[class*="bg-zinc-8"],
-html.light a[class*="bg-slate-9"],
-html.light a[class*="bg-slate-8"],
-html.light a[class*="bg-neutral-9"],
-html.light a[class*="bg-neutral-8"],
-html.light a[class*="bg-gray-9"],
-html.light a[class*="bg-black"],
-html.light a[class*="bg-indigo-"],
-html.light a[class*="bg-blue-"],
-html.light a[class*="bg-emerald-"],
-html.light a[class*="bg-red-"],
-html.light a[class*="bg-rose-"],
-html.light [class*="bg-red-600"],
-html.light [class*="bg-rose-600"],
-html.light [class*="bg-emerald-600"],
-html.light [class*="bg-blue-600"],
-html.light [class*="bg-indigo-600"],
+html.light :is(button, a):is(
+  [class^="bg-zinc-9"], [class*=" bg-zinc-9"],
+  [class^="bg-zinc-8"], [class*=" bg-zinc-8"],
+  [class^="bg-slate-9"], [class*=" bg-slate-9"],
+  [class^="bg-slate-8"], [class*=" bg-slate-8"],
+  [class^="bg-neutral-9"], [class*=" bg-neutral-9"],
+  [class^="bg-neutral-8"], [class*=" bg-neutral-8"],
+  [class^="bg-gray-9"], [class*=" bg-gray-9"],
+  [class^="bg-black"], [class*=" bg-black"],
+  [class^="bg-indigo-6"], [class*=" bg-indigo-6"],
+  [class^="bg-indigo-7"], [class*=" bg-indigo-7"],
+  [class^="bg-indigo-8"], [class*=" bg-indigo-8"],
+  [class^="bg-indigo-9"], [class*=" bg-indigo-9"],
+  [class^="bg-blue-6"], [class*=" bg-blue-6"],
+  [class^="bg-blue-7"], [class*=" bg-blue-7"],
+  [class^="bg-blue-8"], [class*=" bg-blue-8"],
+  [class^="bg-blue-9"], [class*=" bg-blue-9"],
+  [class^="bg-emerald-6"], [class*=" bg-emerald-6"],
+  [class^="bg-emerald-7"], [class*=" bg-emerald-7"],
+  [class^="bg-emerald-8"], [class*=" bg-emerald-8"],
+  [class^="bg-emerald-9"], [class*=" bg-emerald-9"],
+  [class^="bg-red-6"], [class*=" bg-red-6"],
+  [class^="bg-red-7"], [class*=" bg-red-7"],
+  [class^="bg-red-8"], [class*=" bg-red-8"],
+  [class^="bg-red-9"], [class*=" bg-red-9"],
+  [class^="bg-rose-6"], [class*=" bg-rose-6"],
+  [class^="bg-rose-7"], [class*=" bg-rose-7"],
+  [class^="bg-amber-6"], [class*=" bg-amber-6"],
+  [class^="bg-amber-7"], [class*=" bg-amber-7"],
+  [class^="bg-purple-6"], [class*=" bg-purple-6"],
+  [class^="bg-purple-7"], [class*=" bg-purple-7"]
+),
+html.light :is(
+  [class^="bg-red-600"], [class*=" bg-red-600"],
+  [class^="bg-rose-600"], [class*=" bg-rose-600"],
+  [class^="bg-emerald-600"], [class*=" bg-emerald-600"],
+  [class^="bg-blue-600"], [class*=" bg-blue-600"],
+  [class^="bg-indigo-600"], [class*=" bg-indigo-600"],
+  [class^="bg-purple-600"], [class*=" bg-purple-600"],
+  [class^="bg-amber-600"], [class*=" bg-amber-600"]
+),
 html.light .keep-white,
 html.light .badge-sold,
 html.light [class*="badge-sold"],
@@ -388,37 +391,47 @@ html.light .hero-banner-subtext {
 }
 
 /* All child elements (spans, text, svgs, paths) inside dark buttons/elements */
-html.light button[class*="bg-zinc-9"] *,
-html.light button[class*="bg-zinc-8"] *,
-html.light button[class*="bg-slate-9"] *,
-html.light button[class*="bg-slate-8"] *,
-html.light button[class*="bg-neutral-9"] *,
-html.light button[class*="bg-neutral-8"] *,
-html.light button[class*="bg-gray-9"] *,
-html.light button[class*="bg-black"] *,
-html.light button[class*="bg-indigo-"] *,
-html.light button[class*="bg-blue-"] *,
-html.light button[class*="bg-emerald-"] *,
-html.light button[class*="bg-red-"] *,
-html.light button[class*="bg-rose-"] *,
-html.light a[class*="bg-zinc-9"] *,
-html.light a[class*="bg-zinc-8"] *,
-html.light a[class*="bg-slate-9"] *,
-html.light a[class*="bg-slate-8"] *,
-html.light a[class*="bg-neutral-9"] *,
-html.light a[class*="bg-neutral-8"] *,
-html.light a[class*="bg-gray-9"] *,
-html.light a[class*="bg-black"] *,
-html.light a[class*="bg-indigo-"] *,
-html.light a[class*="bg-blue-"] *,
-html.light a[class*="bg-emerald-"] *,
-html.light a[class*="bg-red-"] *,
-html.light a[class*="bg-rose-"] *,
-html.light [class*="bg-red-600"] *,
-html.light [class*="bg-rose-600"] *,
-html.light [class*="bg-emerald-600"] *,
-html.light [class*="bg-blue-600"] *,
-html.light [class*="bg-indigo-600"] *,
+html.light :is(button, a):is(
+  [class^="bg-zinc-9"], [class*=" bg-zinc-9"],
+  [class^="bg-zinc-8"], [class*=" bg-zinc-8"],
+  [class^="bg-slate-9"], [class*=" bg-slate-9"],
+  [class^="bg-slate-8"], [class*=" bg-slate-8"],
+  [class^="bg-neutral-9"], [class*=" bg-neutral-9"],
+  [class^="bg-neutral-8"], [class*=" bg-neutral-8"],
+  [class^="bg-gray-9"], [class*=" bg-gray-9"],
+  [class^="bg-black"], [class*=" bg-black"],
+  [class^="bg-indigo-6"], [class*=" bg-indigo-6"],
+  [class^="bg-indigo-7"], [class*=" bg-indigo-7"],
+  [class^="bg-indigo-8"], [class*=" bg-indigo-8"],
+  [class^="bg-indigo-9"], [class*=" bg-indigo-9"],
+  [class^="bg-blue-6"], [class*=" bg-blue-6"],
+  [class^="bg-blue-7"], [class*=" bg-blue-7"],
+  [class^="bg-blue-8"], [class*=" bg-blue-8"],
+  [class^="bg-blue-9"], [class*=" bg-blue-9"],
+  [class^="bg-emerald-6"], [class*=" bg-emerald-6"],
+  [class^="bg-emerald-7"], [class*=" bg-emerald-7"],
+  [class^="bg-emerald-8"], [class*=" bg-emerald-8"],
+  [class^="bg-emerald-9"], [class*=" bg-emerald-9"],
+  [class^="bg-red-6"], [class*=" bg-red-6"],
+  [class^="bg-red-7"], [class*=" bg-red-7"],
+  [class^="bg-red-8"], [class*=" bg-red-8"],
+  [class^="bg-red-9"], [class*=" bg-red-9"],
+  [class^="bg-rose-6"], [class*=" bg-rose-6"],
+  [class^="bg-rose-7"], [class*=" bg-rose-7"],
+  [class^="bg-amber-6"], [class*=" bg-amber-6"],
+  [class^="bg-amber-7"], [class*=" bg-amber-7"],
+  [class^="bg-purple-6"], [class*=" bg-purple-6"],
+  [class^="bg-purple-7"], [class*=" bg-purple-7"]
+) *,
+html.light :is(
+  [class^="bg-red-600"], [class*=" bg-red-600"],
+  [class^="bg-rose-600"], [class*=" bg-rose-600"],
+  [class^="bg-emerald-600"], [class*=" bg-emerald-600"],
+  [class^="bg-blue-600"], [class*=" bg-blue-600"],
+  [class^="bg-indigo-600"], [class*=" bg-indigo-600"],
+  [class^="bg-purple-600"], [class*=" bg-purple-600"],
+  [class^="bg-amber-600"], [class*=" bg-amber-600"]
+) *,
 html.light .keep-white *,
 html.light .badge-sold *,
 html.light [class*="badge-sold"] * {
@@ -545,35 +558,64 @@ html.light svg.text-white\/60 {
   color: #64748b !important;
 }
 
-/* High Contrast Accent Text for Light Mode */
-html.light .text-indigo-200,
-html.light .text-indigo-300 {
+/* High Contrast Accent Text for Light Mode (exclude .keep-white) */
+html.light .text-indigo-200:not(.keep-white),
+html.light .text-indigo-300:not(.keep-white) {
   color: #4338ca !important;
 }
+html.light .text-indigo-400:not(.keep-white) {
+  color: #4f46e5 !important;
+}
 
-html.light .text-sky-200,
-html.light .text-sky-300 {
+html.light .text-blue-200:not(.keep-white),
+html.light .text-blue-300:not(.keep-white) {
+  color: #1d4ed8 !important;
+}
+html.light .text-blue-400:not(.keep-white) {
+  color: #2563eb !important;
+}
+
+html.light .text-sky-200:not(.keep-white),
+html.light .text-sky-300:not(.keep-white),
+html.light .text-sky-400:not(.keep-white) {
   color: #0369a1 !important;
 }
 
-html.light .text-emerald-200,
-html.light .text-emerald-300 {
+html.light .text-emerald-200:not(.keep-white),
+html.light .text-emerald-300:not(.keep-white) {
   color: #047857 !important;
 }
+html.light .text-emerald-400:not(.keep-white) {
+  color: #059669 !important;
+}
 
-html.light .text-pink-200,
-html.light .text-pink-300 {
+html.light .text-pink-200:not(.keep-white),
+html.light .text-pink-300:not(.keep-white) {
   color: #be185d !important;
 }
 
-html.light .text-purple-200,
-html.light .text-purple-300 {
+html.light .text-purple-200:not(.keep-white),
+html.light .text-purple-300:not(.keep-white) {
+  color: #6d28d9 !important;
+}
+html.light .text-purple-400:not(.keep-white) {
+  color: #7c3aed !important;
+}
+
+html.light .text-violet-200:not(.keep-white),
+html.light .text-violet-300:not(.keep-white) {
   color: #6d28d9 !important;
 }
 
-html.light .text-amber-200,
-html.light .text-amber-300 {
+html.light .text-amber-200:not(.keep-white),
+html.light .text-amber-300:not(.keep-white),
+html.light .text-amber-400:not(.keep-white) {
   color: #b45309 !important;
+}
+
+html.light .text-red-400:not(.keep-white),
+html.light .text-rose-400:not(.keep-white) {
+  color: #dc2626 !important;
 }
 
 /* Form Inputs, Selects & Textareas in Light Mode */
@@ -609,12 +651,14 @@ html.light .bg-gradient-to-b.from-white\/10 {
 
 /* Modals & Drawers in Light Mode */
 html.light .fixed.inset-0.z-\[999\].bg-black\/85,
+html.light .fixed.inset-0.z-\[9999\].bg-black\/80,
 html.light .fixed.inset-0.z-50.bg-black\/80,
 html.light .fixed.inset-0.z-\[100\].bg-black\/80 {
   background-color: rgba(15, 23, 42, 0.45) !important;
 }
 
 html.light .fixed.inset-0.z-\[999\].bg-black\/85 > div,
+html.light .fixed.inset-0.z-\[9999\].bg-black\/80 > div,
 html.light .fixed.inset-0.z-50.bg-black\/80 > div,
 html.light .fixed.inset-0.z-\[100\].bg-black\/80 > div {
   background-color: #ffffff !important;

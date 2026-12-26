@@ -36,16 +36,16 @@ const PropertyCard = ({ property }) => {
 
   // Defensive check for badge
   let badgeText = property.badge?.text;
-  let badgeColor = property.badge?.color || 'bg-blue-500/80';
-  let badgeTextColor = property.badge?.textColor || 'text-white';
+  let badgeColor = property.badge?.color || 'bg-blue-600/90';
+  let badgeTextColor = property.badge?.textColor || 'text-white keep-white';
 
   if (isSold) {
     badgeText = 'SOLD';
     badgeColor = 'bg-red-600';
-    badgeTextColor = 'text-white';
+    badgeTextColor = 'text-white keep-white';
   } else if (!badgeText) {
     badgeText = property.status === 'for_sale' ? 'For Sale' : (property.status === 'for_rent' ? 'For Rent' : property.status);
-    badgeColor = property.status === 'for_rent' ? 'bg-blue-500/80' : 'bg-emerald-600/80';
+    badgeColor = property.status === 'for_rent' ? 'bg-blue-600/90' : 'bg-emerald-600/90';
   }
 
   const slugOrId = property.slug || id;
@@ -68,12 +68,12 @@ const PropertyCard = ({ property }) => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
           
           {isSold ? (
-            <div className="absolute top-3 left-3 z-10 text-[11px] uppercase tracking-widest font-black text-white bg-red-600 px-3 py-1 rounded-md shadow-lg border border-red-400/40 font-geist">
+            <div className="absolute top-3 left-3 z-10 text-[11px] uppercase tracking-widest font-black text-white keep-white bg-red-600 px-3 py-1 rounded-md shadow-lg border border-red-400/40 font-geist">
               SOLD
             </div>
           ) : (
             badgeText && (
-              <div className={`absolute top-3 left-3 text-[10px] uppercase tracking-wider font-bold ${badgeTextColor} ${badgeColor} backdrop-blur-md rounded-full px-3 py-1 border border-white/20 font-geist`}>
+              <div className={`absolute top-3 left-3 text-[10px] uppercase tracking-wider font-bold keep-white ${badgeTextColor} ${badgeColor} backdrop-blur-md rounded-full px-3 py-1 border border-white/20 font-geist`}>
                 {badgeText}
               </div>
             )

@@ -146,13 +146,13 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-[9999] bg-slate-900/50 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
       <div className="w-full max-w-2xl bg-neutral-900 border border-purple-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-purple-500/10 relative my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-neutral-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
+          className="absolute top-5 right-5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-neutral-400 dark:hover:text-white p-2 rounded-full dark:hover:bg-white/10 transition-colors"
         >
           <X className="w-5 h-5 stroke-[1.5]" />
         </button>
@@ -193,7 +193,7 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
           <button
             type="submit"
             disabled={analyzing || !query.trim()}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white transition-colors cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white keep-white transition-colors cursor-pointer"
             title="Ask AI"
           >
             <Send className="w-4 h-4" />
@@ -229,8 +229,8 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
         {/* AI Recommendations Results */}
         {!analyzing && recommendations && (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-2xl bg-purple-950/30 border border-purple-500/20 text-xs text-purple-200 font-geist leading-relaxed">
-              <span className="font-semibold text-purple-300 block mb-1">🤖 AI Analysis:</span>
+            <div className="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-500/20 text-xs text-purple-900 dark:text-purple-200 font-geist leading-relaxed">
+              <span className="font-semibold text-purple-700 dark:text-purple-300 block mb-1">🤖 AI Analysis:</span>
               {aiSummary}
             </div>
 
@@ -238,7 +238,7 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
               {recommendations.map(({ property: p, score, reasons }) => (
                 <div
                   key={p._id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-purple-500/40 transition-all gap-4"
+                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 hover:border-purple-500/40 transition-all gap-4"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-16 h-16 rounded-xl bg-neutral-800 border border-white/10 overflow-hidden shrink-0">
@@ -285,7 +285,7 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
                   <Link
                     to={`/property/${p.slug || p._id}`}
                     onClick={onClose}
-                    className="px-4 py-2 rounded-full text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors shrink-0 flex items-center gap-1 font-geist"
+                    className="px-4 py-2 rounded-full text-xs font-semibold bg-slate-900 text-white keep-white hover:bg-slate-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 transition-colors shrink-0 flex items-center gap-1 font-geist"
                   >
                     <span>View Home</span>
                     <ArrowRight className="w-3.5 h-3.5" />

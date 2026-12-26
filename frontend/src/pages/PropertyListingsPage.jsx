@@ -31,25 +31,25 @@ import useDebounce from '../hooks/useDebounce';
 import SEO from '../component/SEO';
 
 const PropertyCardSkeleton = ({ listLayout }) => (
-  <div className={`overflow-hidden rounded-xl border border-white/10 dark:border-white/10 border-slate-200 bg-neutral-900/60 dark:bg-neutral-900/60 bg-white shadow-md animate-pulse ${
+  <div className={`overflow-hidden rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-neutral-900/60 shadow-md animate-pulse ${
     listLayout ? 'flex flex-col md:flex-row gap-4' : 'h-full'
   }`}>
-    <div className={`relative bg-neutral-800/80 dark:bg-neutral-800/80 bg-slate-200 overflow-hidden ${
+    <div className={`relative bg-slate-200 dark:bg-neutral-800/80 overflow-hidden ${
       listLayout ? 'w-full md:w-[260px] h-48 md:h-auto' : 'aspect-[16/10] w-full'
     }`}>
-      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-pulse" />
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 dark:via-white/5 to-transparent animate-pulse" />
     </div>
     <div className="p-4 flex-1 space-y-3">
       <div className="flex justify-between items-center">
-        <div className="h-5 w-24 bg-neutral-800 dark:bg-neutral-800 bg-slate-200 rounded-md" />
-        <div className="h-4 w-12 bg-neutral-800/60 dark:bg-neutral-800/60 bg-slate-100 rounded-full" />
+        <div className="h-5 w-24 bg-slate-200 dark:bg-neutral-800 rounded-md" />
+        <div className="h-4 w-12 bg-slate-100 dark:bg-neutral-800/60 rounded-full" />
       </div>
-      <div className="h-4 w-3/4 bg-neutral-800/80 dark:bg-neutral-800/80 bg-slate-200 rounded" />
-      <div className="h-3 w-1/2 bg-neutral-800/60 dark:bg-neutral-800/60 bg-slate-100 rounded" />
-      <div className="pt-2 flex items-center gap-3 border-t border-white/5 dark:border-white/5 border-slate-100">
-        <div className="h-3 w-14 bg-neutral-800/60 dark:bg-neutral-800/60 bg-slate-100 rounded" />
-        <div className="h-3 w-14 bg-neutral-800/60 dark:bg-neutral-800/60 bg-slate-100 rounded" />
-        <div className="h-3 w-16 bg-neutral-800/60 dark:bg-neutral-800/60 bg-slate-100 rounded" />
+      <div className="h-4 w-3/4 bg-slate-200 dark:bg-neutral-800/80 rounded" />
+      <div className="h-3 w-1/2 bg-slate-100 dark:bg-neutral-800/60 rounded" />
+      <div className="pt-2 flex items-center gap-3 border-t border-slate-100 dark:border-white/5">
+        <div className="h-3 w-14 bg-slate-100 dark:bg-neutral-800/60 rounded" />
+        <div className="h-3 w-14 bg-slate-100 dark:bg-neutral-800/60 rounded" />
+        <div className="h-3 w-16 bg-slate-100 dark:bg-neutral-800/60 rounded" />
       </div>
     </div>
   </div>
@@ -361,7 +361,7 @@ const PropertyListingsPage = () => {
           {/* Header + total count + View Switcher */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6 pb-4 border-b border-white/10">
             <div>
-              <p className="text-xs font-medium text-blue-300 bg-blue-500/10 border border-white/10 rounded-full inline-flex px-3 py-1 items-center gap-2 font-geist">
+              <p className="text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-500/10 border border-blue-500/20 dark:border-white/10 rounded-full inline-flex px-3 py-1 items-center gap-2 font-geist">
                 <SlidersHorizontal className="w-3.5 h-3.5 stroke-[1.5]" />
                 <span>Search results</span>
               </p>
@@ -378,7 +378,7 @@ const PropertyListingsPage = () => {
                 onClick={() => setView('grid')}
                 className={`inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors ${
                   view === 'grid'
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm border-transparent'
+                    ? 'bg-slate-900 text-white keep-white dark:bg-white dark:text-neutral-900 shadow-sm border-transparent'
                     : 'border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10'
                 }`}
                 title="Grid view"
@@ -389,7 +389,7 @@ const PropertyListingsPage = () => {
                 onClick={() => setView('list')}
                 className={`inline-flex items-center justify-center w-9 h-9 rounded-full border transition-colors ${
                   view === 'list'
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm border-transparent'
+                    ? 'bg-slate-900 text-white keep-white dark:bg-white dark:text-neutral-900 shadow-sm border-transparent'
                     : 'border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10'
                 }`}
                 title="List view"
@@ -410,7 +410,7 @@ const PropertyListingsPage = () => {
                   </h2>
                   <button
                     type="button"
-                    className="text-xs text-neutral-400 hover:text-white font-geist cursor-pointer"
+                    className="text-xs text-slate-600 hover:text-slate-950 dark:text-neutral-400 dark:hover:text-white font-geist cursor-pointer"
                     onClick={handleResetFilters}
                   >
                     Reset all
@@ -436,7 +436,7 @@ const PropertyListingsPage = () => {
                         <button
                           type="button"
                           onClick={() => setFilters((prev) => ({ ...prev, search: '' }))}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:text-white/50 dark:hover:text-white cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -477,7 +477,7 @@ const PropertyListingsPage = () => {
                         type="button"
                         onClick={handleUseLocation}
                         disabled={locating}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-400 hover:text-indigo-300 font-geist cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-geist cursor-pointer transition-colors"
                         title="Auto-detect my current city via GPS"
                       >
                         {locating ? (
@@ -505,7 +505,7 @@ const PropertyListingsPage = () => {
                         <button
                           type="button"
                           onClick={() => setFilters((prev) => ({ ...prev, location: '' }))}
-                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/50 hover:text-white cursor-pointer"
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:text-white/50 dark:hover:text-white cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -717,7 +717,7 @@ const PropertyListingsPage = () => {
                       type="button"
                       onClick={() => handlePageChange(Math.max(1, page - 1))}
                       disabled={page === 1}
-                      className="px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs text-neutral-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed font-geist transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-700 hover:text-slate-950 hover:bg-slate-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed font-geist transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>Prev</span>
@@ -730,8 +730,8 @@ const PropertyListingsPage = () => {
                         onClick={() => handlePageChange(pNum)}
                         className={`w-8 h-8 rounded-full text-xs font-medium transition-all font-geist cursor-pointer ${
                           page === pNum
-                            ? 'bg-neutral-900 text-white dark:bg-white dark:text-black font-bold shadow-md shadow-neutral-900/10'
-                            : 'border border-white/10 bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white'
+                            ? 'bg-slate-900 text-white keep-white dark:bg-white dark:text-black font-bold shadow-md shadow-neutral-900/10'
+                            : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-slate-700 dark:text-neutral-300 hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-white/10 dark:hover:text-white'
                         }`}
                       >
                         {pNum}
@@ -742,7 +742,7 @@ const PropertyListingsPage = () => {
                       type="button"
                       onClick={() => handlePageChange(Math.min(totalPages, page + 1))}
                       disabled={page >= totalPages}
-                      className="px-3 py-1.5 rounded-full border border-white/10 bg-white/5 text-xs text-neutral-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed font-geist transition-colors flex items-center gap-1 cursor-pointer"
+                      className="px-3 py-1.5 rounded-full border border-slate-200 dark:border-white/10 bg-white dark:bg-white/5 text-xs text-slate-700 hover:text-slate-950 hover:bg-slate-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed font-geist transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <span>Next</span>
                       <ArrowRight className="w-3.5 h-3.5" />

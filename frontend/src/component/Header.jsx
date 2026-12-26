@@ -194,7 +194,7 @@ const Header = () => {
                   className="w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-500 to-emerald-500 flex items-center justify-center border border-white/20 shadow-sm"
                   title={`Logged in as ${user?.name || 'User'} (${user?.role})`}
                 >
-                  <span className="text-xs font-bold text-white uppercase">{user?.name?.charAt(0) || 'U'}</span>
+                  <span className="keep-white text-xs font-bold text-white uppercase">{user?.name?.charAt(0) || 'U'}</span>
                 </div>
               </div>
             ) : (
@@ -280,9 +280,9 @@ const Header = () => {
                 setOpen(false);
                 handleOpenAI();
               }}
-              className="flex items-center gap-2 text-purple-400 hover:text-purple-300 text-left"
+              className={`flex items-center gap-2 text-left ${isDark ? 'text-purple-400 hover:text-purple-300' : 'text-purple-700 hover:text-purple-800'}`}
             >
-              <Sparkles className="w-5 h-5 text-purple-400" />
+              <Sparkles className={`w-5 h-5 ${isDark ? 'text-purple-400' : 'text-purple-700'}`} />
               <span>AI Property Matchmaker</span>
             </button>
 
@@ -329,35 +329,35 @@ const Header = () => {
               </span>
             </button>
             
-            <div className="w-full h-px bg-white/10 my-3" />
+            <div className={`w-full h-px my-3 ${isDark ? 'bg-white/10' : 'bg-slate-200'}`} />
 
             {token ? (
               <div className="flex flex-col gap-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 to-emerald-500 flex items-center justify-center border border-white/20">
-                    <span className="text-sm font-bold text-white uppercase">{user?.name?.charAt(0) || 'U'}</span>
+                    <span className="keep-white text-sm font-bold text-white uppercase">{user?.name?.charAt(0) || 'U'}</span>
                   </div>
                   <div>
-                    <p className="text-neutral-100 font-medium text-sm">{user?.name || 'User'}</p>
-                    <p className="text-xs text-neutral-400 capitalize">{user?.role || 'Member'}</p>
+                    <p className={`font-medium text-sm ${isDark ? 'text-neutral-100' : 'text-slate-900'}`}>{user?.name || 'User'}</p>
+                    <p className={`text-xs capitalize ${isDark ? 'text-neutral-400' : 'text-slate-500'}`}>{user?.role || 'Member'}</p>
                   </div>
                 </div>
                 <button 
                   onClick={() => { logout(); setOpen(false); }}
-                  className="text-left text-base font-medium text-rose-400 hover:text-rose-300 pt-2"
+                  className={`text-left text-base font-medium pt-2 ${isDark ? 'text-rose-400 hover:text-rose-300' : 'text-rose-600 hover:text-rose-700'}`}
                 >
                   Logout
                 </button>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                <Link to="/login" onClick={() => setOpen(false)} className="text-base font-medium hover:text-white">
+                <Link to="/login" onClick={() => setOpen(false)} className={`text-base font-medium ${isDark ? 'hover:text-white' : 'text-slate-800 hover:text-slate-950'}`}>
                   Login
                 </Link>
                 <Link 
                   to="/register" 
                   onClick={() => setOpen(false)} 
-                  className="w-full text-center text-sm font-medium text-neutral-900 bg-white rounded-full py-3 mt-1"
+                  className={`w-full text-center text-sm font-medium rounded-full py-3 mt-1 ${isDark ? 'text-neutral-900 bg-white hover:bg-neutral-200' : 'text-white bg-slate-900 hover:bg-slate-800 keep-white'}`}
                 >
                   Sign up
                 </Link>

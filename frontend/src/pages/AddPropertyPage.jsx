@@ -144,7 +144,8 @@ const AddPropertyPage = () => {
       image: firstImage,
       badge: {
         text: form.status === 'For rent' ? 'For Rent' : 'For Sale',
-        color: form.status === 'For rent' ? 'bg-indigo-900/90' : 'bg-emerald-700/90',
+        color: form.status === 'For rent' ? 'bg-indigo-600/95' : 'bg-emerald-600/95',
+        textColor: 'text-white keep-white',
       },
       virtualTour: !!form.tourUrl,
     };
@@ -326,7 +327,7 @@ const AddPropertyPage = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div className="space-y-2">
-              <p className="inline-flex items-center gap-2 text-[11px] font-medium text-blue-300 bg-blue-500/10 border border-white/10 rounded-full px-3 py-1.5 font-geist">
+              <p className="inline-flex items-center gap-2 text-[11px] font-medium text-blue-700 dark:text-blue-300 bg-blue-500/10 border border-blue-500/20 dark:border-white/10 rounded-full px-3 py-1.5 font-geist">
                 <Sparkles className="w-3.5 h-3.5 stroke-[1.5]" />
                 <span>Create a new listing</span>
               </p>
@@ -354,7 +355,7 @@ const AddPropertyPage = () => {
 
           {/* Step indicator */}
           <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-            <div className="flex-1 h-2 rounded-full bg-white/5 overflow-hidden">
+            <div className={`flex-1 h-2 rounded-full overflow-hidden ${isDark ? 'bg-white/5' : 'bg-zinc-200'}`}>
               <div
                 className="h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-500"
                 style={{ width: `${(step / 4) * 100}%` }}
@@ -403,13 +404,13 @@ const AddPropertyPage = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
                     <div className="space-y-1.5">
-                      <label className="text-xs text-neutral-300 font-geist">Property type <span className="text-red-500">*</span></label>
+                      <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">Property type <span className="text-red-500">*</span></label>
                       <div className="relative">
-                        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 stroke-[1.5]" />
+                        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 dark:text-white/50 stroke-[1.5]" />
                         <select
                           value={form.type}
                           onChange={(e) => handleChange('type', e.target.value)}
-                          className="appearance-none w-full pl-9 pr-9 py-2.5 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md"
+                          className="appearance-none w-full pl-9 pr-9 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md"
                         >
                           <option>House</option>
                           <option>Apartment</option>
@@ -418,32 +419,32 @@ const AddPropertyPage = () => {
                           <option>Villa</option>
                           <option>Townhouse</option>
                         </select>
-                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/50 text-xs">
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-white/50 text-xs">
                           ▼
                         </span>
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs text-neutral-300 font-geist">Price <span className="text-red-500">*</span></label>
+                      <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">Price <span className="text-red-500">*</span></label>
                       <div className="relative">
-                        <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 stroke-[1.5]" />
+                        <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 dark:text-white/50 stroke-[1.5]" />
                         <input
                           type="number"
                           placeholder="2800000"
                           value={form.price}
                           onChange={(e) => handleChange('price', e.target.value)}
-                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-black/10 text-white placeholder-white/40 border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-white/40 border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-xs text-neutral-300 font-geist">Currency <span className="text-neutral-500 ml-1">(Optional)</span></label>
+                      <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">Currency <span className="text-zinc-500 dark:text-neutral-500 ml-1">(Optional)</span></label>
                       <select
                         value={form.currency}
                         onChange={(e) => handleChange('currency', e.target.value)}
-                        className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md"
+                        className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md"
                       >
                         <option>INR</option>
                         <option>EUR</option>
@@ -456,10 +457,14 @@ const AddPropertyPage = () => {
                     <button
                       type="button"
                       onClick={() => handleChange('featured', !form.featured)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-geist ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-geist cursor-pointer transition-colors ${
                         form.featured
-                          ? 'bg-emerald-500/10 border-emerald-400/40 text-emerald-200'
-                          : 'bg-white/5 border-white/10 text-neutral-200'
+                          ? isDark
+                            ? 'bg-emerald-500/10 border-emerald-400/40 text-emerald-200'
+                            : 'bg-emerald-600 border-emerald-600 text-white keep-white'
+                          : isDark
+                            ? 'bg-white/5 border-white/10 text-neutral-200'
+                            : 'bg-zinc-100 border-zinc-300 text-zinc-800 hover:bg-zinc-200'
                       }`}
                     >
                       <Sparkles className="w-3.5 h-3.5 stroke-[1.5]" />
@@ -508,11 +513,11 @@ const AddPropertyPage = () => {
                           onChange={(e) => handleChange('zip', e.target.value)}
                         />
                         <div className="space-y-1.5">
-                          <label className="text-xs text-neutral-300 font-geist">Country <span className="text-neutral-500 ml-1">(Optional)</span></label>
+                          <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">Country <span className="text-zinc-500 dark:text-neutral-500 ml-1">(Optional)</span></label>
                           <select
                             value={form.country}
                             onChange={(e) => handleChange('country', e.target.value)}
-                            className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md"
+                            className="appearance-none w-full px-3 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md"
                           >
                             <option>United States</option>
                             <option>Canada</option>
@@ -608,7 +613,9 @@ const AddPropertyPage = () => {
                       Upload at least 4 high‑resolution images. The first image will be used as the
                       featured card image.
                     </p>
-                    <label className="block border border-dashed border-white/20 rounded-2xl bg-black/20 hover:bg-black/30 transition-colors cursor-pointer p-4 sm:p-6 text-center">
+                    <label className={`block border border-dashed rounded-2xl transition-colors cursor-pointer p-4 sm:p-6 text-center ${
+                      isDark ? 'border-white/20 bg-black/20 hover:bg-black/30' : 'border-zinc-300 bg-zinc-50 hover:bg-zinc-100'
+                    }`}>
                       <input
                         type="file"
                         accept="image/*"
@@ -649,13 +656,13 @@ const AddPropertyPage = () => {
                   >
                     <div className="space-y-3">
                       <div className="space-y-1.5">
-                        <label className="text-xs text-neutral-300 font-geist">Description <span className="text-neutral-500 ml-1">(Optional)</span></label>
+                        <label className="text-xs text-zinc-700 dark:text-neutral-300 font-geist font-medium">Description <span className="text-zinc-500 dark:text-neutral-500 ml-1">(Optional)</span></label>
                         <textarea
                           rows={4}
                           placeholder="Describe what makes this property unique, layout details, views, and finishes..."
                           value={form.description}
                           onChange={(e) => handleChange('description', e.target.value)}
-                          className="w-full rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-white/40 resize-vertical"
+                          className="w-full rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-zinc-400 dark:placeholder:text-white/40 resize-vertical"
                         />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -880,7 +887,7 @@ const InputField = ({ label, placeholder, value, onChange, type = 'text', requir
       placeholder={placeholder}
       value={value}
       onChange={onChange}
-      className="w-full rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-white/40 font-geist"
+      className="w-full rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md px-3 py-2.5 placeholder:text-zinc-400 dark:placeholder:text-white/40 font-geist"
     />
   </div>
 );
@@ -891,13 +898,13 @@ const InputIconField = ({ label, placeholder, value, onChange, icon, type = 'tex
       {label} {required ? <span className="text-red-500">*</span> : <span className="text-zinc-500 dark:text-neutral-500 ml-1">(Optional)</span>}
     </label>
     <div className="relative">
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50">{icon}</span>
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-white/50">{icon}</span>
       <input
         type={type}
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className="w-full pl-9 pr-3 rounded-xl text-sm bg-black/10 text-white border border-white/10 focus:outline-none focus:ring-1 focus:ring-white/20 focus:border-white/20 backdrop-blur-md py-2.5 placeholder:text-white/40 font-geist"
+        className="w-full pl-9 pr-3 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md py-2.5 placeholder:text-zinc-400 dark:placeholder:text-white/40 font-geist"
       />
     </div>
   </div>
@@ -907,11 +914,11 @@ const ToggleChip = ({ active, label, onClick, isDark }) => (
   <button
     type="button"
     onClick={onClick}
-    className={`w-full inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-semibold font-geist transition-all shadow-sm cursor-pointer keep-white ${
+    className={`w-full inline-flex items-center justify-center rounded-xl px-3 py-2 text-xs font-semibold font-geist transition-all shadow-sm cursor-pointer ${
       active
         ? isDark
           ? 'bg-white text-zinc-950 border border-white'
-          : 'bg-zinc-900 text-white border border-zinc-900 shadow'
+          : 'bg-zinc-900 text-white border border-zinc-900 shadow keep-white'
         : isDark
           ? 'bg-zinc-900/60 hover:bg-zinc-800 text-zinc-300 border border-zinc-700'
           : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border border-zinc-300'
