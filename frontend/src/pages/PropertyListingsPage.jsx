@@ -352,12 +352,12 @@ const PropertyListingsPage = () => {
         </button>
       </div>
 
-      <div className="relative overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_12px_36px_-12px_rgba(0,0,0,0.6)] bg-black/80 border border-white/10 rounded-[36px] backdrop-blur-2xl">
+      <div className="relative overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_12px_36px_-12px_rgba(0,0,0,0.6)] bg-black/80 border border-white/10 rounded-3xl sm:rounded-[36px] backdrop-blur-2xl">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
         </div>
 
-        <div className="relative sm:p-8 pt-6 pr-6 pb-6 pl-6">
+        <div className="relative p-4 sm:p-8">
           {/* Header + total count + View Switcher */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-6 pb-4 border-b border-white/10">
             <div>
@@ -523,7 +523,7 @@ const PropertyListingsPage = () => {
                         onChange={(e) =>
                           setFilters((prev) => ({ ...prev, type: e.target.value }))
                         }
-                        className="appearance-none w-full pl-9 pr-9 py-2 rounded-xl text-xs sm:text-sm bg-neutral-900/90 text-white border border-white/10 focus:outline-none focus:border-indigo-400 font-geist cursor-pointer"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-neutral-900/90 text-white border border-white/10 focus:outline-none focus:border-indigo-400 font-geist cursor-pointer"
                       >
                         <option value="Any type">Any type</option>
                         <option value="House">House</option>
@@ -533,16 +533,13 @@ const PropertyListingsPage = () => {
                         <option value="Villa">Villa</option>
                         <option value="Land">Land / Plot</option>
                       </select>
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/50 text-xs">
-                        ▼
-                      </span>
                     </div>
                   </div>
 
                   {/* Price range */}
                   <div className="space-y-1.5">
                     <label className="text-xs text-neutral-300 font-geist">Price Range (₹)</label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
                       <input
                         type="number"
                         placeholder="Min Price"
@@ -574,7 +571,7 @@ const PropertyListingsPage = () => {
                         onChange={(e) =>
                           setFilters((prev) => ({ ...prev, beds: e.target.value }))
                         }
-                        className="appearance-none w-full pl-9 pr-9 py-2 rounded-xl text-xs sm:text-sm bg-neutral-900/90 text-white border border-white/10 focus:outline-none focus:border-indigo-400 font-geist cursor-pointer"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-neutral-900/90 text-white border border-white/10 focus:outline-none focus:border-indigo-400 font-geist cursor-pointer"
                       >
                         <option value="Any beds">Any beds</option>
                         <option value="1+ beds">1+ beds</option>
@@ -582,9 +579,6 @@ const PropertyListingsPage = () => {
                         <option value="3+ beds">3+ beds</option>
                         <option value="4+ beds">4+ beds</option>
                       </select>
-                      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/50 text-xs">
-                        ▼
-                      </span>
                     </div>
                   </div>
 
@@ -641,14 +635,14 @@ const PropertyListingsPage = () => {
                   {filters.status && <span> for {filters.status === 'for_rent' ? 'Rent' : 'Sale'}</span>}
                 </p>
 
-                <div className="flex items-center gap-3">
-                  <label className="text-xs text-neutral-400 font-geist">Sort by:</label>
+                <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                  <label className="text-xs text-neutral-400 font-geist shrink-0">Sort by:</label>
                   <select
                     value={filters.sort}
                     onChange={(e) =>
                       setFilters((prev) => ({ ...prev, sort: e.target.value }))
                     }
-                    className="bg-black/50 text-xs text-neutral-200 border border-white/10 rounded-full px-3 py-1.5 font-geist focus:outline-none focus:border-indigo-400 cursor-pointer"
+                    className="flex-1 sm:flex-initial bg-black/50 text-xs text-neutral-200 border border-white/10 rounded-full px-3 py-1.5 font-geist focus:outline-none focus:border-indigo-400 cursor-pointer"
                   >
                     <option value="Newest">Newest First</option>
                     <option value="Price: Low to High">Price: Low to High</option>
@@ -712,7 +706,7 @@ const PropertyListingsPage = () => {
                   </div>
 
                   {/* Page numbers & Arrows */}
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handlePageChange(Math.max(1, page - 1))}

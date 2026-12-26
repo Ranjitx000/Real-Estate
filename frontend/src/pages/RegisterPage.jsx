@@ -216,7 +216,7 @@ const RegisterPage = () => {
         <BackButton label="Back to Home" fallback="/" />
       </div>
 
-      <div className="w-full max-w-lg relative overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08),0px_12px_36px_-12px_rgba(0,0,0,0.7)] bg-white dark:bg-black/85 border border-slate-200 dark:border-white/10 rounded-[32px] backdrop-blur-2xl p-7 sm:p-9 transition-colors">
+      <div className="w-full max-w-lg relative overflow-hidden shadow-xl shadow-slate-200/50 dark:shadow-[0px_0px_0px_1px_rgba(255,255,255,0.08),0px_12px_36px_-12px_rgba(0,0,0,0.7)] bg-white dark:bg-black/85 border border-slate-200 dark:border-white/10 rounded-3xl sm:rounded-[32px] backdrop-blur-2xl p-5 sm:p-9 transition-colors">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-slate-100/50 via-transparent to-transparent dark:from-white/10 dark:via-white/5 dark:to-transparent" />
         </div>
@@ -414,7 +414,7 @@ const RegisterPage = () => {
                   Enter the 6-digit code sent to your email
                 </label>
 
-                <div className="flex justify-center items-center gap-2 sm:gap-3" onPaste={handlePaste}>
+                <div className="flex justify-center items-center gap-1.5 sm:gap-3" onPaste={handlePaste}>
                   {otpDigits.map((digit, idx) => (
                     <input
                       key={idx}
@@ -425,7 +425,7 @@ const RegisterPage = () => {
                       value={digit}
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(idx, e)}
-                      className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-mono font-bold rounded-xl border transition-all focus:outline-none ${
+                      className={`w-9 h-11 min-[380px]:w-11 min-[380px]:h-13 sm:w-12 sm:h-14 text-center text-lg sm:text-2xl font-mono font-bold rounded-xl border transition-all focus:outline-none ${
                         digit 
                           ? 'border-emerald-600 bg-emerald-50 text-emerald-950 dark:border-emerald-400/80 dark:bg-emerald-500/10 dark:text-emerald-200 shadow-sm' 
                           : 'border-slate-300 bg-slate-50 text-slate-900 focus:border-indigo-600 dark:border-white/15 dark:bg-black/40 dark:text-white dark:focus:border-white/40'

@@ -618,6 +618,19 @@ html.light .text-rose-400:not(.keep-white) {
   color: #dc2626 !important;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Prevent duplicate native chevron on custom-styled selects */
+select.appearance-none {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+
 /* Form Inputs, Selects & Textareas in Light Mode */
 html.light input:not([type="checkbox"]):not([type="radio"]),
 html.light select,

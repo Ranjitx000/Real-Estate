@@ -124,12 +124,12 @@ const HeroSection = () => {
 
   return (
     <section className="max-w-7xl sm:px-6 mt-8 mx-auto mb-8 px-4">
-      <div className="relative sm:mt-12 overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border-white/10 border rounded-[40px] backdrop-blur">
+      <div className="relative sm:mt-12 overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border-white/10 border rounded-3xl sm:rounded-[40px] backdrop-blur">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent"></div>
         </div>
 
-        <div className="relative sm:p-8 pt-6 pr-6 pb-6 pl-6">
+        <div className="relative p-4 sm:p-8">
           <div className="flex gap-8 items-start">
             <div className="flex-1">
               <div className="inline-flex items-center gap-2 text-xs font-medium text-blue-300 bg-blue-500/10 border border-white/10 rounded-full px-3 py-1.5 font-geist">
@@ -187,32 +187,32 @@ const HeroSection = () => {
           </div>
 
           {/* Media panel with search */}
-          <div className="mt-8 relative rounded-2xl overflow-hidden border border-white/10">
+          <div className="mt-6 sm:mt-8 relative rounded-2xl overflow-hidden border border-white/10 min-h-[520px] sm:min-h-[580px] lg:min-h-[60vh] flex flex-col justify-end">
             <img 
               src="/Hed.jpg"
               alt="Modern home exterior at sunset" 
-              className="w-full h-[54vh] sm:h-[60vh] object-cover"
+              className="absolute inset-0 w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/85 via-black/40 to-transparent pointer-events-none"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/90 via-black/45 to-black/15 pointer-events-none"></div>
 
-            <div className="absolute inset-x-0 bottom-0 sm:p-8 pt-6 pr-6 pb-6 pl-6">
+            <div className="relative z-10 w-full p-4 sm:p-8 pt-20 sm:pt-28">
               <div className="max-w-3xl">
-                <h2 className="hero-banner-heading text-3xl sm:text-4xl lg:text-5xl text-white drop-shadow-md font-geist tracking-tighter font-medium">
+                <h2 className="hero-banner-heading text-2xl sm:text-4xl lg:text-5xl text-white drop-shadow-md font-geist tracking-tighter font-medium">
                   Explore curated homes near you
                 </h2>
-                <p className="hero-banner-subtext mt-2 text-white/90 text-sm sm:text-base leading-relaxed drop-shadow-sm font-geist">
+                <p className="hero-banner-subtext mt-2 text-white/90 text-xs sm:text-base leading-relaxed drop-shadow-sm font-geist">
                   Start with location and lifestyle filters. Switch between buy or rent seamlessly.
                 </p>
               </div>
 
               {/* Search Form Box */}
-              <div className="mt-5">
+              <div className="mt-4 sm:mt-5">
                 <div 
-                  className="hero-search-box w-full sm:p-4 bg-white/95 dark:bg-black/60 border border-neutral-200/90 dark:border-white/10 rounded-2xl p-3 backdrop-blur-xl shadow-2xl transition-colors" 
+                  className="hero-search-box w-full p-3 sm:p-4 bg-white/95 dark:bg-black/60 border border-neutral-200/90 dark:border-white/10 rounded-2xl backdrop-blur-xl shadow-2xl transition-colors" 
                   style={{ backdropFilter: 'blur(20px) saturate(180%)' }}
                 >
                   {/* Buy/Rent Toggle - Segmented Pill Control */}
-                  <div className="hero-toggle-container inline-flex p-1 rounded-2xl bg-neutral-100 dark:bg-white/10 border border-neutral-200/90 dark:border-white/10 max-w-xs w-full mb-3 shadow-inner">
+                  <div className="hero-toggle-container inline-flex p-1 rounded-2xl bg-neutral-100 dark:bg-white/10 border border-neutral-200/90 dark:border-white/10 max-w-full sm:max-w-xs w-full mb-3 shadow-inner">
                     <button
                       type="button"
                       onClick={() => setSearchType('buy')}
@@ -242,19 +242,19 @@ const HeroSection = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                       {/* Location Input with User GPS Detection */}
                       <div className="relative">
-                        <MapPin className="hero-input-icon absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-white/50 w-4 h-4 stroke-[1.5]" />
+                        <MapPin className="hero-input-icon absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-neutral-500 dark:text-white/50 w-4 h-4 stroke-[1.5]" />
                         <input
                           type="text"
-                          placeholder="City (e.g. Mumbai, Hyderabad)"
+                          placeholder="City (Mumbai, Hyd...)"
                           value={filters.location}
                           onChange={(e) => setFilters({ ...filters, location: e.target.value })}
-                          className="hero-search-input w-full pl-10 pr-24 py-3 rounded-xl text-xs sm:text-sm bg-neutral-50 dark:bg-black/40 text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-white/40 border border-neutral-300 dark:border-white/10 focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 font-geist"
+                          className="hero-search-input w-full pl-9 sm:pl-10 pr-20 sm:pr-24 py-3 rounded-xl text-xs sm:text-sm bg-neutral-50 dark:bg-black/40 text-neutral-900 dark:text-white placeholder-neutral-400 dark:placeholder-white/40 border border-neutral-300 dark:border-white/10 focus:outline-none focus:border-indigo-500 dark:focus:border-indigo-400 font-geist"
                         />
                         <button
                           type="button"
                           onClick={handleGetLocation}
                           disabled={locating}
-                          className="hero-gps-button absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 dark:text-indigo-200 dark:bg-indigo-600/30 dark:hover:bg-indigo-600/50 dark:border-indigo-500/40 transition-all font-geist cursor-pointer"
+                          className="hero-gps-button absolute right-1.5 sm:right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg text-[10px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 dark:text-indigo-200 dark:bg-indigo-600/30 dark:hover:bg-indigo-600/50 dark:border-indigo-500/40 transition-all font-geist cursor-pointer whitespace-nowrap"
                           title="Auto-detect my current city via GPS"
                         >
                           {locating ? (

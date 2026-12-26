@@ -351,14 +351,14 @@ const PropertyDetailsPage = () => {
               </p>
             </div>
 
-            <div className="space-y-2 text-right">
-              <div className="flex items-center justify-end gap-3 flex-wrap">
+            <div className="space-y-2 text-left sm:text-right">
+              <div className="flex items-center justify-start sm:justify-end gap-3 flex-wrap">
                 {isSold && (
                   <span className="text-xs uppercase tracking-widest font-black text-white bg-red-600 px-3 py-1 rounded-md shadow-md border border-red-400/40 font-geist">
                     SOLD
                   </span>
                 )}
-                <div className="text-3xl sm:text-4xl font-geist tracking-tight font-medium text-neutral-50">
+                <div className="text-2xl sm:text-3xl lg:text-4xl font-geist tracking-tight font-medium text-neutral-50">
                   {typeof property.price === 'number' 
                     ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: property.currency || 'INR', maximumFractionDigits: 0 }).format(property.price)
                     : (property.price || 'Price on request')}
@@ -367,7 +367,7 @@ const PropertyDetailsPage = () => {
               <p className={`text-xs font-geist ${isSold ? 'text-red-400 font-semibold' : 'text-neutral-400'}`}>
                 {isSold ? 'This property has been sold' : 'Available for immediate closing'}
               </p>
-              <div className="inline-flex items-center gap-2 mt-2">
+              <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 mt-2">
                 {isSold ? (
                   <span className="rounded-full bg-red-600 text-white font-bold border border-red-500/50 px-3 py-0.5 text-[11px] font-geist uppercase tracking-wider shadow-sm">
                     SOLD
@@ -433,7 +433,7 @@ const PropertyDetailsPage = () => {
             </div>
 
             {/* Side gallery thumbs */}
-            <div className="grid grid-rows-3 gap-3">
+            <div className="grid grid-cols-3 lg:grid-cols-1 lg:grid-rows-3 gap-2.5 sm:gap-3">
               {images.slice(0, 3).map((src, index) => (
                 <button
                   key={index}
@@ -447,7 +447,7 @@ const PropertyDetailsPage = () => {
                   <img
                     src={src}
                     alt={`Gallery ${index + 1}`}
-                    className="w-full object-cover h-[80px] sm:h-[110px] lg:h-[135px] transform transition-transform duration-500 hover:scale-[1.05]"
+                    className="w-full object-cover h-[72px] sm:h-[110px] lg:h-[135px] transform transition-transform duration-500 hover:scale-[1.05]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                 </button>
@@ -464,7 +464,7 @@ const PropertyDetailsPage = () => {
                 <h2 className="text-sm font-geist text-neutral-100 tracking-tight mb-3">
                   Property overview
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+                <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs sm:text-sm">
                   <SpecPill icon={<Bed className="w-4 h-4 stroke-[1.5]" />} label="Bedrooms" value={property.bedrooms || property.beds || "0"} />
                   <SpecPill icon={<Bath className="w-4 h-4 stroke-[1.5]" />} label="Bathrooms" value={property.bathrooms || property.baths || "0"} />
                   <SpecPill
@@ -808,15 +808,9 @@ const PropertyDetailsPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {similarProperties.length > 0 ? similarProperties.map((p) => (
-                <div key={p._id || p.id} className="group relative">
-                  <PropertyCard property={p} />
-                  <button className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 text-[11px] font-geist rounded-full bg-slate-900/85 hover:bg-slate-900 border border-white/20 px-3 py-1.5 text-white keep-white backdrop-blur-md">
-                    View details
-                    <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
-                  </button>
-                </div>
+                <PropertyCard key={p._id || p.id} property={p} />
               )) : (
-                <div className="col-span-3 text-center text-sm text-neutral-400 py-8 font-geist">No similar properties found.</div>
+                <div className="col-span-full text-center text-sm text-neutral-400 py-8 font-geist">No similar properties found.</div>
               )}
             </div>
           </div>
@@ -829,13 +823,13 @@ const PropertyDetailsPage = () => {
 /* Small subcomponents */
 
 const SpecPill = ({ icon, label, value }) => (
-  <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2 flex items-center gap-2">
-    <div className="w-8 h-8 rounded-full bg-black/40 border border-white/15 flex items-center justify-center text-neutral-100">
+  <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2 flex items-center gap-2.5 min-w-0">
+    <div className="shrink-0 w-8 h-8 rounded-full bg-black/40 border border-white/15 flex items-center justify-center text-neutral-100">
       {icon}
     </div>
-    <div>
-      <p className="text-[11px] text-neutral-400 font-geist uppercase tracking-wide">{label}</p>
-      <p className="text-xs sm:text-sm text-neutral-100 font-geist">{value}</p>
+    <div className="min-w-0">
+      <p className="text-[11px] text-neutral-400 font-geist uppercase tracking-wide truncate">{label}</p>
+      <p className="text-xs sm:text-sm text-neutral-100 font-geist leading-snug break-words">{value}</p>
     </div>
   </div>
 );

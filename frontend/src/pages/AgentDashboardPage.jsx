@@ -287,9 +287,9 @@ const AgentDashboardPage = () => {
       <div className="max-w-7xl mx-auto space-y-6">
 
         {/* ── TOP HEADER (Solid & Minimal) ──────────────────────────────────── */}
-        <div className={`p-6 rounded-xl border ${cardBg} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
-          <div>
-            <div className="flex items-center gap-2 mb-1.5">
+        <div className={`p-4 sm:p-6 rounded-xl border ${cardBg} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
               <span className={`text-xs font-mono uppercase tracking-wider px-2.5 py-1 rounded-md border font-semibold ${
                 isDark 
                   ? 'bg-zinc-800 border-zinc-700 text-zinc-200' 
@@ -297,7 +297,7 @@ const AgentDashboardPage = () => {
               }`}>
                 Agent Panel
               </span>
-              <span className={`text-xs font-medium ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{user?.email}</span>
+              <span className={`text-xs font-medium break-all ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{user?.email}</span>
             </div>
             <h1 className={`text-xl sm:text-2xl font-bold tracking-tight ${isDark ? 'text-zinc-100' : 'text-zinc-950'}`}>
               Agent Panel — {user?.name || 'Workspace'}
@@ -936,7 +936,7 @@ const AgentDashboardPage = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-medium mb-1">Bedrooms</label>
                   <input

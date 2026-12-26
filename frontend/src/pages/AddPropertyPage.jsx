@@ -318,12 +318,12 @@ const AddPropertyPage = () => {
       <div className="mb-5">
         <BackButton label="Back to Home" fallback="/" />
       </div>
-      <div className="relative overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border border-white/10 rounded-[40px] backdrop-blur">
+      <div className="relative overflow-hidden shadow-[0px_0px_0px_1px_rgba(255,255,255,0.06),0px_1px_1px_-0.5px_rgba(0,0,0,0.3),0px_12px_24px_-12px_rgba(0,0,0,0.5)] bg-black/80 border border-white/10 rounded-3xl sm:rounded-[40px] backdrop-blur">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
         </div>
 
-        <div className="relative sm:p-8 pt-6 pr-6 pb-6 pl-6 space-y-6">
+        <div className="relative p-4 sm:p-8 space-y-6">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div className="space-y-2">
@@ -340,7 +340,7 @@ const AddPropertyPage = () => {
               </p>
             </div>
 
-            <div className="text-right space-y-1">
+            <div className="text-left sm:text-right space-y-1">
               <p className="text-xs text-neutral-400 font-geist">Listing status</p>
               <div className="inline-flex items-center gap-2">
                 <span className="rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-geist uppercase tracking-wide">
@@ -361,7 +361,7 @@ const AddPropertyPage = () => {
                 style={{ width: `${(step / 4) * 100}%` }}
               />
             </div>
-            <div className="flex gap-1 text-[11px] font-geist">
+            <div className="flex flex-wrap gap-1.5 text-[11px] font-geist">
               <StepPill active={step === 1} label="Basics" isDark={isDark} />
               <StepPill active={step === 2} label="Location & Specs" isDark={isDark} />
               <StepPill active={step === 3} label="Media & Details" isDark={isDark} />
@@ -410,7 +410,7 @@ const AddPropertyPage = () => {
                         <select
                           value={form.type}
                           onChange={(e) => handleChange('type', e.target.value)}
-                          className="appearance-none w-full pl-9 pr-9 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md"
+                          className="w-full pl-9 pr-3 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-black/10 text-zinc-900 dark:text-white border border-zinc-300 dark:border-white/10 focus:outline-none focus:ring-1 focus:ring-blue-500/30 dark:focus:ring-white/20 focus:border-blue-500 dark:focus:border-white/20 backdrop-blur-md"
                         >
                           <option>House</option>
                           <option>Apartment</option>
@@ -419,9 +419,6 @@ const AddPropertyPage = () => {
                           <option>Villa</option>
                           <option>Townhouse</option>
                         </select>
-                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 dark:text-white/50 text-xs">
-                          ▼
-                        </span>
                       </div>
                     </div>
 

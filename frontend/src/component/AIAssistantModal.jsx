@@ -146,30 +146,31 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
   };
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-slate-900/50 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="w-full max-w-2xl bg-neutral-900 border border-purple-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl shadow-purple-500/10 relative my-8">
+    <div className="fixed inset-0 z-[9999] bg-slate-900/50 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-2xl bg-neutral-900 border border-purple-500/30 rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-2xl shadow-purple-500/10 relative my-4 sm:my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-neutral-400 dark:hover:text-white p-2 rounded-full dark:hover:bg-white/10 transition-colors"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 z-10 text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-neutral-400 dark:hover:text-white p-2 rounded-full dark:hover:bg-white/10 transition-colors cursor-pointer"
+          aria-label="Close AI Matchmaker"
         >
           <X className="w-5 h-5 stroke-[1.5]" />
         </button>
 
         {/* Modal Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-500/20 to-indigo-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shadow-inner">
-            <Sparkles className="w-6 h-6 stroke-[1.5]" />
+        <div className="flex items-start sm:items-center gap-3 mb-5 sm:mb-6 pr-10">
+          <div className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-purple-500/20 to-indigo-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 shadow-inner">
+            <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 stroke-[1.5]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xl font-medium text-white font-geist">AI Property Matchmaker</h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase font-mono">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-lg sm:text-xl font-medium text-white font-geist leading-tight">AI Property Matchmaker</h3>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase font-mono shrink-0">
                 Beta
               </span>
             </div>
-            <p className="text-xs text-neutral-400 font-geist">
+            <p className="text-xs text-neutral-400 font-geist mt-1">
               Describe your dream home in plain English. Our AI will rank matching listings.
             </p>
           </div>
@@ -187,8 +188,8 @@ const AIAssistantModal = ({ isOpen, onClose, properties = [], onApplyFilters }) 
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g. 3BHK villa with private pool under 3 crore in Hyderabad..."
-            className="w-full bg-black/50 border border-purple-500/30 rounded-2xl pl-4 pr-12 py-3.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-purple-400 font-geist"
+            placeholder="e.g. 3BHK villa with pool under 3 Cr..."
+            className="w-full bg-black/50 border border-purple-500/30 rounded-2xl pl-4 pr-12 py-3 sm:py-3.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-purple-400 font-geist"
           />
           <button
             type="submit"

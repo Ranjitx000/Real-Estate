@@ -61,9 +61,9 @@ const Header = () => {
         }`}>
 
           {/* Logo with home link */}
-          <Link to="/" className="flex items-center gap-3 group">
-            <img src="/logo.png" alt="EstateVault Logo" width="40" height="40" className="h-10 w-10 rounded-full transition-transform group-hover:scale-105" />
-            <span className={`hidden sm:inline-block font-geist font-semibold tracking-tight text-base ${
+          <Link to="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+            <img src="/logo.png" alt="EstateVault Logo" width="40" height="40" className="h-9 w-9 sm:h-10 sm:w-10 rounded-full transition-transform group-hover:scale-105" />
+            <span className={`hidden min-[350px]:inline-block font-geist font-semibold tracking-tight text-sm sm:text-base ${
               isDark ? 'text-white' : 'text-slate-900'
             }`}>
               EstateVault
@@ -71,8 +71,8 @@ const Header = () => {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
-            <nav className="flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
+            <nav className="flex items-center gap-4 xl:gap-6">
               <Link 
                 to="/Listing" 
                 className={`text-sm font-medium tracking-tight font-geist transition-colors ${
@@ -211,8 +211,8 @@ const Header = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button & Quick Actions */}
-          <div className="flex items-center gap-2 md:hidden">
+          {/* Mobile & Tablet Menu Button & Quick Actions */}
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               type="button"
               onClick={toggleTheme}
@@ -248,7 +248,7 @@ const Header = () => {
 
       {/* Mobile Menu Panel */}
       {open && (
-        <div className={`fixed inset-0 z-[999] backdrop-blur-xl md:hidden flex flex-col p-6 ${
+        <div className={`fixed inset-0 z-[999] backdrop-blur-xl lg:hidden flex flex-col p-6 overflow-y-auto ${
           isDark ? 'bg-black/90 text-neutral-200' : 'bg-white/95 text-slate-900'
         }`}>
           <div className="flex justify-between items-center mb-8">

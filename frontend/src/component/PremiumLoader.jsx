@@ -80,11 +80,11 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
       />
 
       {/* ── Ambient Radial Glow Orbs ────────────────────────────────────────── */}
-      <div className="absolute w-[520px] h-[520px] rounded-full bg-gradient-to-tr from-indigo-600/20 via-violet-500/10 to-transparent blur-[130px] pointer-events-none animate-loader-glow" />
-      <div className="absolute w-[360px] h-[360px] rounded-full bg-amber-500/10 blur-[110px] pointer-events-none translate-x-28 translate-y-24" />
+      <div className="absolute w-[min(520px,85vw)] h-[min(520px,85vw)] rounded-full bg-gradient-to-tr from-indigo-600/20 via-violet-500/10 to-transparent blur-[130px] pointer-events-none animate-loader-glow" />
+      <div className="absolute w-[min(360px,75vw)] h-[min(360px,75vw)] rounded-full bg-amber-500/10 blur-[110px] pointer-events-none translate-x-12 translate-y-16 sm:translate-x-28 sm:translate-y-24" />
 
       {/* ── Viewport Architectural Framing Elements ───────────────────────── */}
-      <div className="absolute top-6 left-6 flex items-center gap-2 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase">
+      <div className="absolute top-6 left-4 sm:left-6 flex items-center gap-2 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400/80 animate-ping" />
         <span>EstateVault · System Online</span>
       </div>
@@ -94,7 +94,7 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
       <div className="absolute bottom-6 left-6 text-[10px] font-mono tracking-widest text-slate-400 dark:text-white/20 uppercase hidden sm:block">
         Secured Architecture · AES-256
       </div>
-      <div className="absolute bottom-6 right-6 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase">
+      <div className="absolute bottom-6 right-4 sm:right-6 text-[10px] font-mono tracking-widest text-slate-500 dark:text-white/30 uppercase">
         {progress === 100 ? 'Ready' : 'Loading Assets'}
       </div>
 
@@ -135,15 +135,15 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
         </div>
 
         {/* ── Brand Typography ────────────────────────────────────────────── */}
-        <div className="mt-8 text-center space-y-1.5">
+        <div className="mt-8 text-center space-y-1.5 px-4 max-w-full">
           <div className="flex items-center justify-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300/80" />
-            <h1 className="text-base sm:text-lg font-semibold tracking-[0.4em] text-slate-900 dark:text-white uppercase font-geist">
+            <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-300/80" />
+            <h1 className="text-base sm:text-lg font-semibold tracking-[0.22em] sm:tracking-[0.4em] text-slate-900 dark:text-white uppercase font-geist">
               EstateVault
             </h1>
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-300/80" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-500 dark:text-amber-300/80" />
           </div>
-          <p className="text-[10px] sm:text-[11px] font-normal tracking-[0.25em] text-slate-600 dark:text-neutral-400 uppercase">
+          <p className="text-[10px] sm:text-[11px] font-normal tracking-[0.12em] sm:tracking-[0.25em] text-slate-600 dark:text-neutral-400 uppercase leading-relaxed">
             Architectural Residences &amp; Luxury Living
           </p>
         </div>
