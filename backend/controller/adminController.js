@@ -5,6 +5,10 @@ import Visit from "../models/Visit.js";
 import slugify from "slugify";
 import cloudinary from "../config/cloudinary.js";
 import { invalidatePropertyCaches } from "../config/redis.js";
+import {
+  notifyAgentPropertyModeration,
+  notifyVisitStatusUpdate,
+} from "../utils/whatsapp.js";
 
 async function generateUniqueSlug(title, details = {}, existingId = null) {
   const parts = [];
@@ -133,6 +137,19 @@ export const updatePropertyStatus = async (req, res) => {
     }
 
     await invalidatePropertyCaches(req.params.id, property.slug);
+    if (property.agent && ["approved", "rejected"].includes(approvalStatus)) {
+      User.findById(property.agent, "phone")
+        .lean()
+        .then((agentDoc) =>
+          notifyAgentPropertyModeration({
+            property,
+            agentPhone: agentDoc?.phone,
+            approvalStatus,
+            frontendUrl: req.headers.origin,
+          })
+        )
+        .catch(() => {});
+    }
     res.json({ success: true, data: property });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -297,6 +314,19 @@ export const updatePropertyGeneral = async (req, res) => {
     if (!property) return res.status(404).json({ success: false, message: "Property not found" });
 
     await invalidatePropertyCaches(req.params.id, property.slug);
+    if (req.body.approvalStatus && property.agent && ["approved", "rejected"].includes(req.body.approvalStatus)) {
+      User.findById(property.agent, "phone")
+        .lean()
+        .then((agentDoc) =>
+          notifyAgentPropertyModeration({
+            property,
+            agentPhone: agentDoc?.phone,
+            approvalStatus: req.body.approvalStatus,
+            frontendUrl: req.headers.origin,
+          })
+        )
+        .catch(() => {});
+    }
     res.json({ success: true, data: property });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -379,10 +409,19 @@ export const updateVisit = async (req, res) => {
       { new: true, runValidators: true }
     )
       .populate("customer", "name email phone")
-      .populate("property", "title location price")
+      .populate("property", "title location price slug")
       .populate("agent", "name email phone");
       
     if (!visit) return res.status(404).json({ success: false, message: "Visit not found" });
+
+    if (req.body.status && ["Approved", "Cancelled", "Rescheduled"].includes(req.body.status)) {
+      notifyVisitStatusUpdate({
+        property: visit.property,
+        visit,
+        status: req.body.status,
+        frontendUrl: req.headers.origin,
+      }).catch(() => {});
+    }
 
     res.json({ success: true, data: visit });
   } catch (error) {

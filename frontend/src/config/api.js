@@ -72,6 +72,8 @@ export const API = {
     updateInquiry: (id) => `${BASE}/api/v1/admin/inquiries/${id}`,
     visits: `${BASE}/api/v1/admin/visits`,
     updateVisit: (id) => `${BASE}/api/v1/admin/visits/${id}`,
+    whatsappStatus: `${BASE}/api/v1/admin/whatsapp/status`,
+    whatsappTest: `${BASE}/api/v1/admin/whatsapp/test`,
   },
 };
 

@@ -1,0 +1,28 @@
+# Self-hosted OpenWA WhatsApp API Gateway for EstateVault
+# Run on a VPS/EC2/Render/local server (do not deploy inside serverless functions):
+#   docker compose -f docker-compose.openwa.yml up -d
+# Then open http://localhost:2785, pair your secondary/business WhatsApp number (e.g. 9561249096),
+# create a session & operator API key, and set OPENWA_URL / OPENWA_API_KEY / OPENWA_SESSION_ID
+# in backend/.env (or AWS Amplify backend environment variables).
+
+services:
+  openwa:
+    image: ghcr.io/rmyndharis/openwa:latest
+    container_name: estatevault-openwa
+    restart: unless-stopped
+    ports:
+      - "2785:2785"
+    environment:
+      - PORT=2785
+      # Safe anti-ban sending defaults (recommended by OpenWA)
+      - SEND_PACING_ENABLED=true
+      - SIMULATE_TYPING=true
+      - SEND_PACING_COLD_DAILY_CAP=25
+      # Prefer whatsapp-web.js for lower detection risk (requires ~512MB+ RAM per session)
+      # Switch to baileys if running on a low-memory server
+      - DEFAULT_ENGINE=whatsapp-web.js
+    volumes:
+      - openwa_data:/app/data
+
+volumes:
+  openwa_data:

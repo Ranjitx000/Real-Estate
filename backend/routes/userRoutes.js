@@ -18,6 +18,7 @@ import {
   getAiRecommendationsHandler,
   trackBehaviorEvent,
 } from "../controller/usercontroller.js";
+import { handleOpenWAWebhook } from "../controller/whatsappController.js";
 import upload from "../middleware/upload.js";
 import { authorize, protect, optionalAuth } from "../middleware/auth.js";
 
@@ -73,6 +74,9 @@ propertyRoutes.post("/recommendations/track", behaviorLimiter, optionalAuth, tra
 propertyRoutes.post("/inquiry", leadLimiter, optionalAuth, createInquiry);
 propertyRoutes.post("/visit", leadLimiter, optionalAuth, createVisit);
 propertyRoutes.post("/property/:id/favorite", leadLimiter, optionalAuth, toggleFavorite);
+
+// OpenWA WhatsApp AI Matchmaker Webhook (HMAC-verified inside handler)
+propertyRoutes.post("/webhooks/openwa", handleOpenWAWebhook);
 
 // Agent Dashboard & Lead Management
 propertyRoutes.get(

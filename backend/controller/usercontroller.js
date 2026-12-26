@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Property from "../models/schema.js";
 import Inquiry from "../models/Inquiry.js";
 import Visit from "../models/Visit.js";
+import User from "../models/User.js";
 import UserBehavior from "../models/UserBehavior.js";
 import slugify from "slugify";
 import cloudinary from "../config/cloudinary.js";
@@ -13,6 +14,12 @@ import {
   getPersonalizedRecommendations,
   getAiMatchedProperties,
 } from "../utils/recommender.js";
+import {
+  notifyLeadInquiry,
+  notifyTourBooking,
+  notifyVisitStatusUpdate,
+  notifyAdminNewPendingProperty,
+} from "../utils/whatsapp.js";
 import qs from "qs";
 // Generate an SEO-optimized keyword-rich unique slug
 // Example: "3bhk-luxury-apartment-bandra-mumbai" or "villa-sunset-paradise-goa"
@@ -221,6 +228,14 @@ export const Addproperty = async (req, res) => {
     // Invalidate caches
     await invalidatePropertyCaches(saved._id?.toString(), saved.slug);
 
+    if (saved.approvalStatus === "pending") {
+      notifyAdminNewPendingProperty({
+        property: saved,
+        creator: req.user,
+        frontendUrl: req.headers.origin,
+      }).catch(() => {});
+    }
+
     res.status(201).json({
       success: true,
       message: "Property created successfully",
@@ -428,6 +443,18 @@ export const createInquiry = async (req, res) => {
       ).catch(() => {});
     }
 
+    // Non-blocking WhatsApp notification to agent/main number + opted-in buyer
+    (async () => {
+      const agentDoc = property.agent ? await User.findById(property.agent, "phone").lean().catch(() => null) : null;
+      await notifyLeadInquiry({
+        property,
+        inquiry,
+        agentPhone: agentDoc?.phone,
+        buyerNotifyOptIn: Boolean(req.body?.whatsappOptIn),
+        frontendUrl: req.headers.origin,
+      });
+    })().catch(() => {});
+
     res.status(201).json({
       success: true,
       message: "Your inquiry has been submitted! An agent will contact you shortly.",
@@ -497,6 +524,18 @@ export const createVisit = async (req, res) => {
         { upsert: true }
       ).catch(() => {});
     }
+
+    // Non-blocking WhatsApp notification to agent/main number + opted-in buyer
+    (async () => {
+      const agentDoc = property.agent ? await User.findById(property.agent, "phone").lean().catch(() => null) : null;
+      await notifyTourBooking({
+        property,
+        visit,
+        agentPhone: agentDoc?.phone,
+        buyerNotifyOptIn: Boolean(req.body?.whatsappOptIn),
+        frontendUrl: req.headers.origin,
+      });
+    })().catch(() => {});
 
     res.status(201).json({
       success: true,
@@ -851,7 +890,7 @@ export const updateAgentVisitStatus = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid visit status" });
     }
 
-    const visit = await Visit.findById(id);
+    const visit = await Visit.findById(id).populate("property", "title slug");
     if (!visit) {
       return res.status(404).json({ success: false, message: "Visit not found" });
     }
@@ -863,6 +902,15 @@ export const updateAgentVisitStatus = async (req, res) => {
 
     visit.status = status;
     await visit.save();
+
+    if (["Approved", "Cancelled", "Rescheduled"].includes(status)) {
+      notifyVisitStatusUpdate({
+        property: visit.property,
+        visit,
+        status,
+        frontendUrl: req.headers.origin,
+      }).catch(() => {});
+    }
 
     res.status(200).json({
       success: true,

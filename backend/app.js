@@ -38,7 +38,13 @@ app.use(cors({
 }));
 
 app.use(compression());
-app.use(express.json());
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 
 // ── MongoDB connection ─────────────────────────────────────────────────────────
 if (!process.env.MONGODBURL) {

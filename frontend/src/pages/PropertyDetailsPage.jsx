@@ -61,6 +61,7 @@ const PropertyDetailsPage = () => {
   const [tourDate, setTourDate] = useState('');
   const [tourTime, setTourTime] = useState('');
   const [buyerMessage, setBuyerMessage] = useState('');
+  const [whatsappOptIn, setWhatsappOptIn] = useState(true);
   const [submittingAction, setSubmittingAction] = useState(null);
   const [leadSuccessMsg, setLeadSuccessMsg] = useState(null);
   const [leadErrorMsg, setLeadErrorMsg] = useState(null);
@@ -103,6 +104,7 @@ const PropertyDetailsPage = () => {
           name: buyerName,
           email: buyerEmail,
           phone: buyerPhone,
+          whatsappOptIn,
           visitorId: getVisitorId(),
         }),
       });
@@ -146,6 +148,7 @@ const PropertyDetailsPage = () => {
           name: buyerName,
           email: buyerEmail,
           phone: buyerPhone,
+          whatsappOptIn,
           visitorId: getVisitorId(),
         }),
       });
@@ -765,6 +768,18 @@ const PropertyDetailsPage = () => {
                       className="w-full rounded-xl text-sm bg-slate-50 text-slate-900 border border-slate-300 focus:bg-white focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-black/20 dark:text-white dark:border-white/10 px-3 py-2.5 placeholder:text-slate-400 dark:placeholder:text-white/40 resize-none font-geist font-medium"
                     />
                   </div>
+
+                  <label className="flex items-start gap-2.5 pt-0.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={whatsappOptIn}
+                      onChange={(e) => setWhatsappOptIn(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                    />
+                    <span className="text-xs text-slate-700 dark:text-neutral-300 font-geist leading-snug">
+                      Receive instant inquiry &amp; tour confirmation updates on <strong className="font-semibold text-emerald-700 dark:text-emerald-400">WhatsApp</strong>
+                    </span>
+                  </label>
 
                   <div className="space-y-2 pt-1">
                     <button

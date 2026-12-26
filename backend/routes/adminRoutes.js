@@ -16,6 +16,10 @@ import {
   bulkImportProperties,
   backfillSlugs
 } from "../controller/adminController.js";
+import {
+  getWhatsAppStatusHandler,
+  sendTestWhatsAppHandler,
+} from "../controller/whatsappController.js";
 
 const router = express.Router();
 
@@ -40,5 +44,8 @@ router.get("/visits", getAllVisits);
 router.patch("/visits/:id", updateVisit);
 
 router.get("/analytics", getAnalytics);
+
+router.get("/whatsapp/status", getWhatsAppStatusHandler);
+router.post("/whatsapp/test", sendTestWhatsAppHandler);
 
 export default router;
