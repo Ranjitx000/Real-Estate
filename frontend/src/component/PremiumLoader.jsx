@@ -8,12 +8,28 @@ const STATUS_MESSAGES = [
   'Welcome to EstateVault',
 ];
 
-const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
+const INTRO_SESSION_KEY = 'ev_intro_seen_v1';
+
+const PremiumLoader = ({ minDuration = 500, onFinished }) => {
+  const alreadySeen =
+    typeof window !== 'undefined' && sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+
   const [progress, setProgress] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
-  const [isMounted, setIsMounted] = useState(true);
+  const [isMounted, setIsMounted] = useState(!alreadySeen);
 
   useEffect(() => {
+    if (alreadySeen) {
+      if (onFinished) onFinished();
+      return;
+    }
+
+    try {
+      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
+    } catch {
+      // ignore sessionStorage failure
+    }
+
     // Lock scroll during loading
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -34,15 +50,14 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
       if (rawProgress < 1) {
         animationFrameId = requestAnimationFrame(updateProgress);
       } else {
-        // Hold at 100% for a brief moment before graceful cinematic exit
         setTimeout(() => {
           setIsExiting(true);
           setTimeout(() => {
             setIsMounted(false);
             document.body.style.overflow = originalOverflow;
             if (onFinished) onFinished();
-          }, 700); // matches fade duration
-        }, 220);
+          }, 420);
+        }, 120);
       }
     };
 
@@ -52,7 +67,7 @@ const PremiumLoader = ({ minDuration = 1600, onFinished }) => {
       cancelAnimationFrame(animationFrameId);
       document.body.style.overflow = originalOverflow;
     };
-  }, [minDuration, onFinished]);
+  }, [alreadySeen, minDuration, onFinished]);
 
   if (!isMounted) return null;
 

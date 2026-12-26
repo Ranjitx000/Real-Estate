@@ -1,15 +1,22 @@
 // components/PropertyCard.jsx
-import React, { useState } from 'react';
-import { MapPin, Eye, Heart, Route } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { MapPin, Heart, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { API } from '../config/api';
+import { prefetchProperty } from '../utils/fastCache';
+import { isPropertyFavorited, toggleFavoritePreference } from '../utils/userPreferences';
 
 const PropertyCard = ({ property }) => {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const id = property?._id || property?.id;
+  const [isFavorite, setIsFavorite] = useState(() => isPropertyFavorited(id));
+
+  useEffect(() => {
+    setIsFavorite(isPropertyFavorited(id));
+  }, [id]);
 
   if (!property) return null;
 
   // ── Data Mapping (Backend vs Mock) ──────────────────────────────────────────
-  const id = property._id || property.id;
   const title = property.title || 'Untitled Property';
   
   // Use first image from array if available, or try single 'image' field
@@ -49,9 +56,29 @@ const PropertyCard = ({ property }) => {
   }
 
   const slugOrId = property.slug || id;
+  const matchScore = property.matchScore;
+  const topReason = Array.isArray(property.matchReasons) && property.matchReasons[0];
+
+  const handleToggleFavorite = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const nextState = toggleFavoritePreference(property);
+    setIsFavorite(nextState);
+    if (id) {
+      fetch(API.leads.favorite(id), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isFavorite: nextState }),
+      }).catch(() => {});
+    }
+  };
 
   return (
-    <Link to={`/property/${slugOrId}`}>
+    <Link
+      to={`/property/${slugOrId}`}
+      onMouseEnter={() => prefetchProperty(slugOrId)}
+      onFocus={() => prefetchProperty(slugOrId)}
+    >
       <article className="group overflow-hidden bg-neutral-900/90 border border-white/10 rounded-xl h-full shadow-lg hover:shadow-2xl transition-all duration-300">
         <div className="relative aspect-[16/10] overflow-hidden">
           <img
@@ -78,6 +105,13 @@ const PropertyCard = ({ property }) => {
               </div>
             )
           )}
+
+          {matchScore && !isSold && (
+            <div className="absolute top-3 right-3 inline-flex items-center gap-1 text-[10px] font-bold text-white keep-white bg-slate-900/80 border border-emerald-400/40 backdrop-blur-md rounded-full px-2.5 py-1 font-mono shadow-md">
+              <Sparkles className="w-3 h-3 text-emerald-400" />
+              <span>{matchScore}% Match</span>
+            </div>
+          )}
         </div>
         
         <div className="p-4">
@@ -86,9 +120,14 @@ const PropertyCard = ({ property }) => {
               {title}
             </h3>
             <p className="text-xs text-neutral-400 mt-1.5 flex items-center gap-1.5 font-geist line-clamp-1">
-              <MapPin className="w-3.5 h-3.5 stroke-[1.5] text-blue-400" />
-              {location}
+              <MapPin className="w-3.5 h-3.5 shrink-0 stroke-[1.5] text-blue-400" />
+              <span className="truncate">{location}</span>
             </p>
+            {topReason && (
+              <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 rounded-md px-2 py-0.5 font-geist line-clamp-1">
+                {topReason}
+              </p>
+            )}
           </div>
           
           <div className="mt-3 flex items-end justify-between border-t border-white/5 pt-3">
@@ -100,12 +139,10 @@ const PropertyCard = ({ property }) => {
             </div>
             
             <button
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setIsFavorite(!isFavorite);
-              }}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/10 text-neutral-200 hover:bg-white/10 transition-colors"
+              type="button"
+              onClick={handleToggleFavorite}
+              aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/10 text-neutral-200 hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Heart className={`w-4 h-4 stroke-[1.5] ${isFavorite ? 'fill-red-500 stroke-red-500' : ''}`} />
             </button>

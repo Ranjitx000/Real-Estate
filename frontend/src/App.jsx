@@ -22,7 +22,7 @@ function App() {
 
   return (
     <>
-      <PremiumLoader minDuration={1600} />
+      <PremiumLoader minDuration={500} />
       {!isAdminRoute && <Header />}
       <main className={isAdminRoute ? "min-h-screen" : "min-h-screen"}>
         <Suspense

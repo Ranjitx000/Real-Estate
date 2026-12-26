@@ -13,6 +13,9 @@ import {
   getAgentDashboard,
   updateAgentInquiryStatus,
   updateAgentVisitStatus,
+  getSimilarPropertiesHandler,
+  getPersonalizedRecommendationsHandler,
+  getAiRecommendationsHandler,
 } from "../controller/usercontroller.js";
 import upload from "../middleware/upload.js";
 import { authorize, protect, optionalAuth } from "../middleware/auth.js";
@@ -50,6 +53,11 @@ propertyRoutes.put(
   updateproperty
 );
 propertyRoutes.get("/filter-property", getFilteredproperty);
+
+// Fast Recommendation & AI Matching Engine
+propertyRoutes.get("/recommendations/similar/:id", getSimilarPropertiesHandler);
+propertyRoutes.post("/recommendations/for-you", getPersonalizedRecommendationsHandler);
+propertyRoutes.post("/recommendations/ai-match", getAiRecommendationsHandler);
 
 // Lead capture & Engagement (Inquiries, Visits, Favorites)
 propertyRoutes.post("/inquiry", leadLimiter, optionalAuth, createInquiry);

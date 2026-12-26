@@ -34,6 +34,13 @@ export const API = {
     search: `${BASE}/api/v1/search-properties`,
   },
 
+  // ── Recommendations & AI Matching ───────────────────────────────────────────
+  recommendations: {
+    similar: (id, limit = 3) => `${BASE}/api/v1/recommendations/similar/${encodeURIComponent(id)}?limit=${limit}`,
+    forYou: `${BASE}/api/v1/recommendations/for-you`,
+    aiMatch: `${BASE}/api/v1/recommendations/ai-match`,
+  },
+
   // ── Leads & Engagement ──────────────────────────────────────────────────────
   leads: {
     inquiry:  `${BASE}/api/v1/inquiry`,

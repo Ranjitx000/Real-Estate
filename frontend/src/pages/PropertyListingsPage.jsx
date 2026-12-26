@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import PropertyCard from '../component/PropertyCard';
 import { API } from '../config/api.js';
+import { cachedFetch } from '../utils/fastCache.js';
+import { recordSearchSignals } from '../utils/userPreferences.js';
 import BackButton from '../component/BackButton';
 import AIAssistantModal from '../component/AIAssistantModal';
 import useDebounce from '../hooks/useDebounce';
@@ -221,6 +223,8 @@ const PropertyListingsPage = () => {
         sort:
           filters.sort === 'Newest'
             ? 'latest'
+            : filters.sort === 'Most Popular'
+            ? 'popular'
             : filters.sort === 'Price: Low to High'
             ? 'price_low'
             : filters.sort === 'Price: High to Low'
@@ -249,11 +253,18 @@ const PropertyListingsPage = () => {
       if (filters.amenities.parking) query.append('parking', 'true');
       if (filters.amenities.newBuilds) query.append('tags', 'new_launch');
 
-      const res = await fetch(`${API.properties.filter}?${query.toString()}`, {
-        signal: controller.signal,
+      recordSearchSignals({
+        city: debouncedLocation,
+        propertyType: filters.type,
+        status: filters.status,
+        maxPrice: debouncedMaxPrice,
+        bedrooms: filters.beds,
       });
-      if (!res.ok) throw new Error('Failed to fetch properties from server');
-      const data = await res.json();
+
+      const data = await cachedFetch(`${API.properties.filter}?${query.toString()}`, {
+        signal: controller.signal,
+        ttlMs: 30000,
+      });
 
       if (data.properties) {
         setProperties(data.properties);
@@ -645,6 +656,7 @@ const PropertyListingsPage = () => {
                     className="flex-1 sm:flex-initial bg-black/50 text-xs text-neutral-200 border border-white/10 rounded-full px-3 py-1.5 font-geist focus:outline-none focus:border-indigo-400 cursor-pointer"
                   >
                     <option value="Newest">Newest First</option>
+                    <option value="Most Popular">Most Popular</option>
                     <option value="Price: Low to High">Price: Low to High</option>
                     <option value="Price: High to Low">Price: High to Low</option>
                   </select>

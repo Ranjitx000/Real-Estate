@@ -5,8 +5,13 @@ import Visit from "../models/Visit.js";
 import slugify from "slugify";
 import cloudinary from "../config/cloudinary.js";
 import streamifier from "streamifier";
-import redisClient from "../config/redis.js";
+import redisClient, { invalidatePropertyCaches } from "../config/redis.js";
 import { buildPropertyFilter } from "../utils/propertyFilter.js";
+import {
+  getSimilarProperties,
+  getPersonalizedRecommendations,
+  getAiMatchedProperties,
+} from "../utils/recommender.js";
 import qs from "qs";
 // Generate an SEO-optimized keyword-rich unique slug
 // Example: "3bhk-luxury-apartment-bandra-mumbai" or "villa-sunset-paradise-goa"
@@ -209,12 +214,8 @@ export const Addproperty = async (req, res) => {
     const newProperty = new Property(addproperty);
     const saved = await newProperty.save();
 
-    // Invalidate cache
-    try {
-      await redisClient.del("property=list");
-    } catch (cacheErr) {
-      console.log("Redis cache invalidation failed:", cacheErr.message);
-    }
+    // Invalidate caches
+    await invalidatePropertyCaches(saved._id?.toString(), saved.slug);
 
     res.status(201).json({
       success: true,
@@ -241,35 +242,62 @@ export const Addproperty = async (req, res) => {
   }
 };
 
-// LIST all property
+// Lightweight cached catalog helper for recommendation & summary endpoints
+const CATALOG_PROJECTION =
+  "title slug description status approvalStatus isFeatured propertyType price currency bedrooms bathrooms areaSqft parking location amenities tags viewsCount favoritesCount images createdAt";
+
+async function getApprovedCatalog() {
+  const cacheKey = "recommendations:catalog:v1";
+  const cached = await redisClient.get(cacheKey);
+  if (cached) {
+    return { source: "cache", catalog: JSON.parse(cached) };
+  }
+
+  const catalog = await Property.find({ approvalStatus: "approved" })
+    .select(CATALOG_PROJECTION)
+    .sort({ isFeatured: -1, createdAt: -1 })
+    .lean();
+
+  await redisClient.set(cacheKey, JSON.stringify(catalog), { EX: 90 });
+  return { source: "db", catalog };
+}
+
+// LIST all property (fast projected & optionally limited/featured)
 export const listallproperty = async (req, res) => {
   try {
-    const cashakey = "property=list";
-    let cachedData = null;
-    try {
-      cachedData = await redisClient.get(cashakey);
-    } catch (redisErr) {
-      console.log("Redis get failed for listallproperty:", redisErr.message);
-    }
+    const limitNum = req.query.limit ? Math.min(Math.max(Number(req.query.limit) || 0, 1), 100) : 0;
+    const featuredOnly = req.query.featured === "true";
+    const cashakey = `properties:list:limit=${limitNum}:featured=${featuredOnly}`;
 
+    const cachedData = await redisClient.get(cashakey);
     if (cachedData) {
+      res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
       return res.status(200).json({
         source: "cache",
         data: JSON.parse(cachedData),
       });
     }
 
-    const list = await Property.find({ approvalStatus: "approved" });
+    const queryFilter = { approvalStatus: "approved" };
+    if (featuredOnly) {
+      queryFilter.status = { $nin: ["sold", "off_market"] };
+    }
+
+    let dbQuery = Property.find(queryFilter)
+      .select(CATALOG_PROJECTION)
+      .sort({ isFeatured: -1, createdAt: -1 });
+
+    if (limitNum > 0) {
+      dbQuery = dbQuery.limit(limitNum);
+    }
+
+    const list = await dbQuery.lean();
     if (!list || list.length === 0) {
       return res.status(404).json({ msg: "No property found" });
     }
 
-    try {
-      await redisClient.set(cashakey, JSON.stringify(list), { EX: 60 });
-    } catch (redisErr) {
-      console.log("Redis set failed for listallproperty:", redisErr.message);
-    }
-
+    await redisClient.set(cashakey, JSON.stringify(list), { EX: 60 });
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
     res.status(200).json({ source: "db", data: list });
   } catch (error) {
     console.error("Redis/List error:", error);
@@ -277,28 +305,35 @@ export const listallproperty = async (req, res) => {
   }
 };
 
-// GET single property & increment view counter (supports both ObjectId and SEO slug)
+// GET single property & increment view counter (cached read + non-blocking view counter)
 export const getsingleproperty = async (req, res) => {
   try {
     const id = req.params.id;
+    const cacheKey = `property:${id}`;
+    const isAdmin = req.user?.role === "admin";
+
+    // Fast cache path for public/approved properties
+    const cachedRaw = await redisClient.get(cacheKey);
+    if (cachedRaw && !isAdmin) {
+      const cachedProp = JSON.parse(cachedRaw);
+      if (cachedProp.approvalStatus === "approved") {
+        Property.updateOne({ _id: cachedProp._id }, { $inc: { viewsCount: 1 } }).catch(() => {});
+        res.set("Cache-Control", "private, max-age=15, stale-while-revalidate=30");
+        return res.status(200).json({ source: "cache", data: cachedProp });
+      }
+    }
 
     // Check if id is a 24-char ObjectId; if not, treat as SEO slug
     const query = mongoose.Types.ObjectId.isValid(id) ? { _id: id } : { slug: id };
 
-    // Atomically increment the view counter in MongoDB & populate agent
-    let single = await Property.findOneAndUpdate(
-      query,
-      { $inc: { viewsCount: 1 } },
-      { new: true }
-    ).populate("agent", "name email phone");
+    let single = await Property.findOne(query)
+      .populate("agent", "name email phone")
+      .lean();
 
-    // Fallback: If ObjectId didn't match a document, check if slug matches the id string
     if (!single && mongoose.Types.ObjectId.isValid(id)) {
-      single = await Property.findOneAndUpdate(
-        { slug: id },
-        { $inc: { viewsCount: 1 } },
-        { new: true }
-      ).populate("agent", "name email phone");
+      single = await Property.findOne({ slug: id })
+        .populate("agent", "name email phone")
+        .lean();
     }
 
     if (!single) {
@@ -306,7 +341,6 @@ export const getsingleproperty = async (req, res) => {
     }
 
     // Restrict unapproved/rejected listings to admin or the listing's agent/owner
-    const isAdmin = req.user?.role === "admin";
     const isCreator =
       req.user?._id &&
       (single.agent?._id?.toString() === req.user._id.toString() ||
@@ -315,6 +349,17 @@ export const getsingleproperty = async (req, res) => {
       return res.status(404).json({ msg: "Property not found" });
     }
 
+    // Increment view counter asynchronously so response stays fast
+    Property.updateOne({ _id: single._id }, { $inc: { viewsCount: 1 } }).catch(() => {});
+
+    if (single.approvalStatus === "approved") {
+      await redisClient.set(`property:${single._id}`, JSON.stringify(single), { EX: 45 });
+      if (single.slug) {
+        await redisClient.set(`property:${single.slug}`, JSON.stringify(single), { EX: 45 });
+      }
+    }
+
+    res.set("Cache-Control", "private, max-age=15, stale-while-revalidate=30");
     res.status(200).json({ source: "db", data: single });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -548,13 +593,8 @@ export const updateproperty = async (req, res) => {
       runValidators: true,
     });
 
-    // Invalidate cache
-    try {
-      await redisClient.del(`property:${id}`);
-      await redisClient.del("property=list");
-    } catch (cacheErr) {
-      console.log("Redis cache invalidation failed:", cacheErr.message);
-    }
+    // Invalidate caches
+    await invalidatePropertyCaches(id, updated?.slug || existing.slug);
 
     res.status(200).json(updated);
   } catch (error) {
@@ -587,13 +627,8 @@ export const deleteproperty = async (req, res) => {
 
     const deleted = await Property.findByIdAndDelete(id);
 
-    // Invalidate cache
-    try {
-      await redisClient.del(`property:${id}`);
-      await redisClient.del("property=list");
-    } catch (cacheErr) {
-      console.log("Redis cache invalidation failed:", cacheErr.message);
-    }
+    // Invalidate caches
+    await invalidatePropertyCaches(id, existing.slug);
 
     res.status(200).json({
       msg: "Property deleted successfully",
@@ -623,9 +658,10 @@ export const getFilteredproperty = async (req, res) => {
     const sortOption = {
       price_low: { price: 1 },
       price_high: { price: -1 },
-      latest: { createdAt: -1 },
+      popular: { favoritesCount: -1, viewsCount: -1, createdAt: -1 },
+      latest: { isFeatured: -1, createdAt: -1 },
     };
-    const sortBy = sortOption[sort] || { createdAt: -1 };
+    const sortBy = sortOption[sort] || { isFeatured: -1, createdAt: -1 };
 
     // 4) Build a stable cache key using only allowlisted query parameters
     const allowedCacheParams = [
@@ -651,6 +687,7 @@ export const getFilteredproperty = async (req, res) => {
     }
     
     if (cachedData) {
+      res.set("Cache-Control", "public, max-age=20, stale-while-revalidate=60");
       return res.status(200).json({
         source: "cache",
         ...JSON.parse(cachedData),
@@ -660,7 +697,7 @@ export const getFilteredproperty = async (req, res) => {
     // 6) Query MongoDB (use lean & select for fast payload & query performance)
     const [properties, total] = await Promise.all([
       Property.find(filter)
-        .select("title slug price currency location locationCity locationState propertyType status approvalStatus bedrooms bathrooms areaSqft images badge isFeatured createdAt")
+        .select("title slug price currency location locationCity locationState propertyType status approvalStatus bedrooms bathrooms areaSqft images badge isFeatured tags viewsCount favoritesCount createdAt")
         .sort(sortBy)
         .skip(skip)
         .limit(limit)
@@ -677,13 +714,10 @@ export const getFilteredproperty = async (req, res) => {
       properties,
     };
 
-    // 7) Store in Redis with TTL (seconds)
-    try {
-      await redisClient.set(cacheKey, JSON.stringify(responseData), { EX: 60 });
-    } catch (redisErr) {
-      console.log("Redis set failed for getFilteredproperty:", redisErr.message);
-    }
+    // 7) Store in cache with TTL (seconds)
+    await redisClient.set(cacheKey, JSON.stringify(responseData), { EX: 60 });
 
+    res.set("Cache-Control", "public, max-age=20, stale-while-revalidate=60");
     res.status(200).json({
       source: "database",
       ...responseData,
@@ -809,6 +843,99 @@ export const updateAgentVisitStatus = async (req, res) => {
     });
   } catch (error) {
     console.error("updateAgentVisitStatus error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ── RECOMMENDATIONS: Similar Properties for a Listing ─────────────────────────
+export const getSimilarPropertiesHandler = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const limit = Math.min(Math.max(Number(req.query.limit) || 3, 1), 12);
+    const cacheKey = `recommendations:similar:${id}:limit=${limit}`;
+
+    const cached = await redisClient.get(cacheKey);
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+      return res.status(200).json({ source: "cache", ...JSON.parse(cached) });
+    }
+
+    const { catalog } = await getApprovedCatalog();
+    const target = catalog.find(
+      (p) => String(p._id) === id || (p.slug && p.slug === id)
+    );
+
+    if (!target) {
+      return res.status(200).json({
+        success: true,
+        source: "db",
+        data: catalog.slice(0, limit),
+      });
+    }
+
+    const similar = getSimilarProperties(target, catalog, limit);
+    const payload = { success: true, data: similar };
+    await redisClient.set(cacheKey, JSON.stringify(payload), { EX: 60 });
+
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+    return res.status(200).json({ source: "engine", ...payload });
+  } catch (error) {
+    console.error("getSimilarPropertiesHandler error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ── RECOMMENDATIONS: Personalized "For You" Feed ─────────────────────────────
+export const getPersonalizedRecommendationsHandler = async (req, res) => {
+  try {
+    const signals = req.body || {};
+    const limit = Math.min(Math.max(Number(signals.limit) || 6, 1), 12);
+
+    const { source, catalog } = await getApprovedCatalog();
+    const result = getPersonalizedRecommendations(signals, catalog, limit);
+
+    return res.status(200).json({
+      success: true,
+      source,
+      personalized: result.personalized,
+      data: result.recommendations,
+    });
+  } catch (error) {
+    console.error("getPersonalizedRecommendationsHandler error:", error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ── RECOMMENDATIONS: AI Natural-Language Property Matchmaker ───────────────────
+export const getAiRecommendationsHandler = async (req, res) => {
+  try {
+    const { query = "", limit: rawLimit = 4 } = req.body || {};
+    const cleanQuery = String(query).trim();
+    if (!cleanQuery) {
+      return res.status(400).json({ success: false, message: "Search query is required" });
+    }
+
+    const limit = Math.min(Math.max(Number(rawLimit) || 4, 1), 12);
+    const cacheKey = `recommendations:ai:${cleanQuery.toLowerCase()}:limit=${limit}`;
+
+    const cached = await redisClient.get(cacheKey);
+    if (cached) {
+      return res.status(200).json({ source: "cache", ...JSON.parse(cached) });
+    }
+
+    const { catalog } = await getApprovedCatalog();
+    const result = getAiMatchedProperties(cleanQuery, catalog, limit);
+    const payload = {
+      success: true,
+      intent: result.intent,
+      totalScanned: result.totalScanned,
+      matches: result.matches,
+    };
+
+    await redisClient.set(cacheKey, JSON.stringify(payload), { EX: 60 });
+    return res.status(200).json({ source: "engine", ...payload });
+  } catch (error) {
+    console.error("getAiRecommendationsHandler error:", error);
     res.status(500).json({ success: false, message: error.message });
   }
 };

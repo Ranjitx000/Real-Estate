@@ -1,5 +1,6 @@
 import AboutSection from "../component/AboutSection"
 import FeaturedListings from "../component/FeaturedListings"
+import RecommendedForYou from "../component/RecommendedForYou"
 import HeroSection from "../component/HeroSection"
 import SEO from "../component/SEO"
 import AIFAQSection from "../component/AIFAQSection"
@@ -33,6 +34,7 @@ const Home = () => {
       />
       <HeroSection />
       <FeaturedListings />
+      <RecommendedForYou />
       <AIFAQSection />
       <AboutSection />
     </div>

@@ -4,6 +4,7 @@ import Inquiry from "../models/Inquiry.js";
 import Visit from "../models/Visit.js";
 import slugify from "slugify";
 import cloudinary from "../config/cloudinary.js";
+import { invalidatePropertyCaches } from "../config/redis.js";
 
 async function generateUniqueSlug(title, details = {}, existingId = null) {
   const parts = [];
@@ -131,6 +132,7 @@ export const updatePropertyStatus = async (req, res) => {
       return res.status(404).json({ success: false, message: "Property not found" });
     }
 
+    await invalidatePropertyCaches(req.params.id, property.slug);
     res.json({ success: true, data: property });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -146,6 +148,7 @@ export const deleteProperty = async (req, res) => {
     if (!property) {
       return res.status(404).json({ success: false, message: "Property not found" });
     }
+    await invalidatePropertyCaches(req.params.id, property.slug);
     res.json({ success: true, message: "Property removed successfully" });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -293,6 +296,7 @@ export const updatePropertyGeneral = async (req, res) => {
     );
     if (!property) return res.status(404).json({ success: false, message: "Property not found" });
 
+    await invalidatePropertyCaches(req.params.id, property.slug);
     res.json({ success: true, data: property });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -559,6 +563,7 @@ export const bulkImportProperties = async (req, res) => {
       }
     }
 
+    await invalidatePropertyCaches();
     res.status(200).json({ success: true, results });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

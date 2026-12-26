@@ -138,6 +138,8 @@ const propertySchema = new mongoose.Schema(
 
 // Helpful indexes for search & filter performance
 propertySchema.index({ approvalStatus: 1, createdAt: -1 });
+propertySchema.index({ approvalStatus: 1, isFeatured: -1, createdAt: -1 });
+propertySchema.index({ approvalStatus: 1, viewsCount: -1, favoritesCount: -1 });
 propertySchema.index({ approvalStatus: 1, status: 1, createdAt: -1 });
 propertySchema.index({ price: 1, bedrooms: 1, bathrooms: 1 });
 propertySchema.index({ "location.city": 1, "location.state": 1 });

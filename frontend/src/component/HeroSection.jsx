@@ -1,6 +1,7 @@
 // components/HeroSection.jsx
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { recordSearchSignals } from '../utils/userPreferences';
 import { 
   MapPin, 
   Home, 
@@ -112,6 +113,14 @@ const HeroSection = () => {
         params.set('minPrice', '50000000');
       }
     }
+
+    recordSearchSignals({
+      city: filters.location,
+      propertyType: filters.type,
+      status: searchType === 'rent' ? 'for_rent' : 'for_sale',
+      maxPrice: params.get('maxPrice'),
+      bedrooms: params.get('bedrooms'),
+    });
 
     navigate(`/Listing?${params.toString()}`);
   };

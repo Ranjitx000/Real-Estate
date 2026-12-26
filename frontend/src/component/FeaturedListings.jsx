@@ -4,6 +4,7 @@ import { MapPin, Eye, Heart, ArrowUpRight, Route } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PropertyCard from './PropertyCard';
 import { API } from '../config/api.js';
+import { cachedFetch } from '../utils/fastCache.js';
 
 const FeaturedListings = () => {
   const [properties, setProperties] = useState([]);
@@ -13,11 +14,11 @@ const FeaturedListings = () => {
     const fetchFeatured = async () => {
       try {
         setLoading(true);
-        // Assuming listall returns latest first. In a real app, maybe hitting a ?sort=latest or ?featured=true endpoint
-        const res = await fetch(API.properties.list);
-        const data = await res.json();
-        if (data.data) {
-          setProperties(data.data.slice(0, 3)); // Just take the top 3 for the home page
+        const data = await cachedFetch(`${API.properties.list}?limit=3&featured=true`, {
+          ttlMs: 45000,
+        });
+        if (data?.data) {
+          setProperties(data.data.slice(0, 3));
         }
       } catch (err) {
         console.error('Failed to fetch featured listings:', err);

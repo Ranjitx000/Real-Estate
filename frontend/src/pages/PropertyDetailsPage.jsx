@@ -36,6 +36,8 @@ import PropertyCard from '../component/PropertyCard';
 import BackButton from '../component/BackButton';
 import SEO from '../component/SEO';
 import { API } from '../config/api.js';
+import { cachedFetch } from '../utils/fastCache.js';
+import { recordPropertyView } from '../utils/userPreferences.js';
 
 const defaultImage = 'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg';
 
@@ -158,10 +160,10 @@ const PropertyDetailsPage = () => {
     const fetchProperty = async () => {
       try {
         setLoading(true);
-        const res = await fetch(API.properties.detail(id));
-        if (!res.ok) throw new Error('Property not found');
-        const data = await res.json();
-        setProperty(data.data || data);
+        const data = await cachedFetch(API.properties.detail(id), { ttlMs: 30000 });
+        const prop = data.data || data;
+        setProperty(prop);
+        recordPropertyView(prop);
       } catch (err) {
         setError(err.message);
       } finally {
@@ -171,14 +173,9 @@ const PropertyDetailsPage = () => {
     
     const fetchSimilarProperties = async () => {
       try {
-        const res = await fetch(API.properties.list);
-        if (res.ok) {
-           const data = await res.json();
-           if (data.data) {
-             // Filter out the current property and take max 3
-             const filtered = data.data.filter(p => p._id !== id).slice(0, 3);
-             setSimilarProperties(filtered);
-           }
+        const data = await cachedFetch(API.recommendations.similar(id, 3), { ttlMs: 60000 });
+        if (data?.data) {
+          setSimilarProperties(data.data);
         }
       } catch (err) {
         console.error('Error fetching similar properties', err);

@@ -4,28 +4,17 @@ import { MapPin, ArrowRight, Menu, X, Sparkles, Sun, Moon } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { API } from '../config/api';
 import AIAssistantModal from './AIAssistantModal';
 
 const Header = () => {
   const [open, setOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
-  const [aiProperties, setAiProperties] = useState([]);
   const { user, token, logout } = useAuth();
   const { theme, isDark, toggleTheme } = useTheme();
   const location = useLocation();
 
-  const handleOpenAI = async () => {
+  const handleOpenAI = () => {
     setAiModalOpen(true);
-    if (aiProperties.length === 0) {
-      try {
-        const res = await fetch(API.properties.list);
-        const json = await res.json();
-        if (json.data) setAiProperties(json.data);
-      } catch (err) {
-        console.error("Failed to load properties for AI assistant:", err);
-      }
-    }
   };
 
   return (
@@ -371,7 +360,6 @@ const Header = () => {
       <AIAssistantModal
         isOpen={aiModalOpen}
         onClose={() => setAiModalOpen(false)}
-        properties={aiProperties}
       />
     </>
   );
