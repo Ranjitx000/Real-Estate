@@ -150,6 +150,7 @@ export const PublishSuccessModal = ({
 
   if (!isOpen) return null;
 
+  const isPendingApproval = property?.approvalStatus === 'pending';
   const propId = property?._id || property?.id;
   const mainImage =
     property?.images?.[0]?.url ||
@@ -239,19 +240,25 @@ export const PublishSuccessModal = ({
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 tracking-wide uppercase">
+            <div className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase ${
+              isPendingApproval
+                ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+            }`}>
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isPendingApproval ? 'bg-amber-400' : 'bg-emerald-400'}`}></span>
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${isPendingApproval ? 'bg-amber-500' : 'bg-emerald-500'}`}></span>
               </span>
-              Listing Published & Live
+              {isPendingApproval ? 'Pending Admin Approval' : 'Listing Published & Live'}
             </div>
 
             <h2 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-white font-geist">
-              Property Successfully Published!
+              {isPendingApproval ? 'Property Submitted for Verification!' : 'Property Successfully Published!'}
             </h2>
             <p className="mt-2 text-sm text-neutral-400 max-w-sm font-geist">
-              Congratulations! Your listing is now active on EstateVault and visible to verified buyers and investors.
+              {isPendingApproval
+                ? 'Your listing is saved! An admin needs to approve it in the Admin Portal before it appears in public All Properties search.'
+                : 'Congratulations! Your listing is now active on EstateVault and visible to verified buyers and investors.'}
             </p>
           </div>
 
@@ -268,8 +275,8 @@ export const PublishSuccessModal = ({
                       'https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg';
                   }}
                 />
-                <span className="absolute bottom-1 left-1 rounded bg-emerald-600/90 px-1.5 py-0.5 text-[10px] font-medium text-white keep-white backdrop-blur-sm">
-                  Active
+                <span className={`absolute bottom-1 left-1 rounded px-1.5 py-0.5 text-[10px] font-medium text-white keep-white backdrop-blur-sm ${isPendingApproval ? 'bg-amber-600/90' : 'bg-emerald-600/90'}`}>
+                  {isPendingApproval ? 'Pending' : 'Active'}
                 </span>
               </div>
 
@@ -322,7 +329,7 @@ export const PublishSuccessModal = ({
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white keep-white transition hover:bg-slate-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 active:scale-[0.98] font-geist shadow-lg"
             >
               <ExternalLink className="h-4 w-4" />
-              View Live Listing
+              {isPendingApproval ? 'Preview Your Listing' : 'View Live Listing'}
               <ArrowRight className="h-4 w-4 ml-auto" />
             </button>
 

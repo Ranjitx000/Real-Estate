@@ -27,7 +27,12 @@ export async function cachedFetch(url, options = {}) {
     signal,
   } = options;
 
-  const cacheKey = method === "GET" ? url : `${method}:${url}:${typeof body === "string" ? body : ""}`;
+  const hasAuth = Boolean(headers?.Authorization || headers?.authorization);
+  const authPrefix = hasAuth ? "auth:" : "pub:";
+  const cacheKey =
+    method === "GET"
+      ? `${authPrefix}${url}`
+      : `${authPrefix}${method}:${url}:${typeof body === "string" ? body : ""}`;
 
   if (!force) {
     const cached = responseCache.get(cacheKey);
@@ -90,7 +95,17 @@ export function prefetchProperty(slugOrId) {
   if (!slugOrId || prefetchedIds.has(slugOrId)) return;
   prefetchedIds.add(slugOrId);
 
-  cachedFetch(API.properties.detail(slugOrId), { ttlMs: 30000 }).catch(() => {
+  let token = null;
+  try {
+    token = localStorage.getItem("token");
+  } catch {
+    token = null;
+  }
+
+  cachedFetch(API.properties.detail(slugOrId), {
+    ttlMs: 30000,
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+  }).catch(() => {
     prefetchedIds.delete(slugOrId);
   });
   cachedFetch(API.recommendations.similar(slugOrId, 3), { ttlMs: 60000 }).catch(() => {});

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
 import { API } from '../config/api';
+import { invalidateClientCache } from '../utils/fastCache';
 import { 
   Users, 
   Building2, 
@@ -241,6 +242,7 @@ const AdminDashboardPage = () => {
         headers: { Authorization: `Bearer ${token}` } 
       });
       if (res.ok) {
+        invalidateClientCache();
         setProperties(prev => prev.filter(p => p._id !== id));
         setSelectedPropertyIds(prev => prev.filter(item => item !== id));
         showToast('Listing Removed', 'Property listing deleted permanently.');
@@ -258,6 +260,7 @@ const AdminDashboardPage = () => {
         body: JSON.stringify(updateData)
       });
       if (res.ok) {
+        invalidateClientCache();
         setProperties(prev => prev.map(p => p._id === id ? { ...p, ...updateData } : p));
         showToast('Listing Updated', 'Property status changed.');
       }
@@ -299,6 +302,7 @@ const AdminDashboardPage = () => {
       setProperties(prev => 
         prev.map(p => selectedPropertyIds.includes(p._id) ? { ...p, approvalStatus: newStatus } : p)
       );
+      invalidateClientCache();
       showToast('Bulk Action Complete', `Updated ${selectedPropertyIds.length} properties to ${newStatus}.`);
       setSelectedPropertyIds([]);
     } catch (err) {

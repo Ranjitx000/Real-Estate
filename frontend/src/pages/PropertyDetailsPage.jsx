@@ -166,7 +166,11 @@ const PropertyDetailsPage = () => {
     const fetchProperty = async () => {
       try {
         setLoading(true);
-        const data = await cachedFetch(API.properties.detail(id), { ttlMs: 30000 });
+        setError(null);
+        const data = await cachedFetch(API.properties.detail(id), {
+          ttlMs: 30000,
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
         const prop = data.data || data;
         setProperty(prop);
         recordPropertyView(prop);
@@ -192,7 +196,7 @@ const PropertyDetailsPage = () => {
        fetchProperty();
        fetchSimilarProperties();
     }
-  }, [id]);
+  }, [id, token]);
 
   // Dwell-time tracking so genuine engagement weighs higher in recommendations
   useEffect(() => {
@@ -346,6 +350,16 @@ const PropertyDetailsPage = () => {
         </div>
 
         <div className="relative sm:p-8 pt-6 pr-6 pb-6 pl-6 space-y-8">
+          {property.approvalStatus && property.approvalStatus !== 'approved' && (
+            <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs sm:text-sm font-geist">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                <strong className="font-semibold capitalize">{property.approvalStatus} Review:</strong>{' '}
+                This listing is currently visible only to you and admins until approved in the Admin Portal.
+              </span>
+            </div>
+          )}
+
           {/* Header */}
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-2">

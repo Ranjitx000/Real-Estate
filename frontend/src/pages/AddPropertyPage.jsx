@@ -5,6 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import { ToastContainer } from '../component/Toast.jsx';
 import { useToast } from '../hooks/useToast.js';
 import { API } from '../config/api.js';
+import { invalidateClientCache } from '../utils/fastCache.js';
 import {
   Home,
   MapPin,
@@ -32,7 +33,7 @@ import BackButton from '../component/BackButton.jsx';
 
 const AddPropertyPage = () => {
   const navigate = useNavigate();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const { isDark } = useTheme();
   const { toasts, addToast, removeToast } = useToast();
   const [step, setStep] = useState(1);
@@ -195,6 +196,9 @@ const AddPropertyPage = () => {
       fd.append('currency',     form.currency);
       fd.append('description',  form.description);
       fd.append('isFeatured',   String(form.featured));
+      if (user?.role === 'admin') {
+        fd.append('approvalStatus', 'approved');
+      }
 
       // ── Specs ────────────────────────────────────────────────────────────
       fd.append('bedrooms',  form.bedrooms);
@@ -254,12 +258,17 @@ const AddPropertyPage = () => {
 
       setPublishedProperty(savedDoc);
       setShowSuccessModal(true);
+      invalidateClientCache();
+
+      const isPending = savedDoc?.approvalStatus === 'pending';
 
       // ── Success notification ─────────────────────────────────────────────
       addToast({
         type: 'success',
-        title: '🏡 Property published!',
-        message: `"${form.title}" is now live and visible to buyers.`,
+        title: isPending ? '⏳ Submitted for Review' : '🏡 Property published!',
+        message: isPending
+          ? `"${form.title}" was saved and is awaiting admin approval before appearing in All Properties.`
+          : `"${form.title}" is now live and visible to buyers.`,
         duration: 5000,
       });
 

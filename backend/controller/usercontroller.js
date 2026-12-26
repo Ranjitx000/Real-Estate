@@ -146,11 +146,14 @@ export const Addproperty = async (req, res) => {
       addproperty.owner = req.user._id;
     }
 
-    // Only admins can pre-approve or feature a listing at creation
-    addproperty.approvalStatus =
-      req.user.role === "admin" && ["pending", "approved", "rejected"].includes(body.approvalStatus)
+    // Admins publish straight to approved unless explicitly overridden; agents/owners start in pending review
+    if (req.user.role === "admin") {
+      addproperty.approvalStatus = ["pending", "approved", "rejected"].includes(body.approvalStatus)
         ? body.approvalStatus
-        : "pending";
+        : "approved";
+    } else {
+      addproperty.approvalStatus = "pending";
+    }
     addproperty.isFeatured =
       req.user.role === "admin"
         ? body.isFeatured === "true" || body.isFeatured === true
